@@ -994,6 +994,9 @@
                 <div class="info-line" data-type-line="true" style="margin-top:10px;color:oklch(0.85 0.1 205);">&gt; FULL ARCHIVE — <a href="https://vimeo.com/noina" target="_blank" rel="noopener">VIMEO</a></div>
                 <span role="status" style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">{{ copyStatus }}</span>
               </div>
+              </div>
+              </div>
+              <!-- CLIENTS spans the full width under both columns. -->
               <div ref="{{ clientsBoxRef }}" style="opacity:0;">
               <div style="border:1px solid oklch(0.8 0.17 205);border-radius:0;padding:3px 10px;background:#020402;display:flex;align-items:center;gap:10px;">
                 <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
@@ -1012,8 +1015,6 @@
                 <div ref="{{ dvdBallRef }}" style="position:absolute;top:0;left:0;width:106px;height:106px;">
                   <div ref="{{ coinInnerRef }}" onclick="{{ onCoinClick }}" style="width:100%;height:100%;color:oklch(0.8 0.17 205);cursor:pointer;"></div>
                 </div>
-              </div>
-              </div>
               </div>
               </div>
               </div>
@@ -2004,6 +2005,7 @@ class Component extends DCLogic {
 
   TYPE_SPEED_MS = 8; // ms per character — ask to adjust if too fast/slow
   LINE_PAUSE_MS = 55; // pause between lines
+  TRACK_B_DELAY_MS = 320; // two columns: how far contact starts behind the readout
   photoBoxRef = (el) => {
     this.photoBoxEl = el;
     // <image-slot> is only the photo's source; the box itself is the control.
@@ -2363,7 +2365,7 @@ class Component extends DCLogic {
       ['pointerdown', 'wheel', 'touchstart'].forEach((n) => el.addEventListener(n, this.skipTypewriter, { passive: true }));
       this.prepareTypewriter(el);
     }
-    if (!el) this._infoInited = false;
+    if (!el) { this._infoInited = false; this._typeGen = (this._typeGen || 0) + 1; }
   };
 
   KAOMOJI = ['o(^^o)', '(o^^)o'];
@@ -2500,18 +2502,41 @@ class Component extends DCLogic {
     });
   }
 
+  /** Sets every typed line to empty and starts the terminal.
+
+      Plain lines keep their text in data-full and are retyped through
+      textContent. Lines that hold links or buttons (the contact block) can't
+      be: rewriting textContent would delete the elements. Those are typed text
+      node by text node instead, and each link or button stays hidden until its
+      own first character arrives, so nothing invisible can be tabbed to or
+      clicked while it types. */
   prepareTypewriter(el) {
     const lines = Array.from(el.querySelectorAll('[data-type-line]'));
     if (!lines.length) { requestAnimationFrame(() => this.prepareTypewriter(el)); return; }
     if (this.photoBoxEl) this.photoBoxEl.style.opacity = '0';
     if (this.logBoxEl) this.logBoxEl.style.opacity = '0';
     if (this.clientsBoxEl) this.clientsBoxEl.style.opacity = '0';
-    lines.forEach(l => {
-      l.dataset.full = l.textContent;
-      if (l.querySelector('a')) { l.style.opacity = '0'; l.style.transition = 'opacity 150ms'; }
-      else { l.textContent = ''; }
+    lines.forEach((l) => {
+      if (l.querySelector('a, button')) {
+        const walker = document.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const show = [];
+          for (let x = n.parentElement; x && x !== l; x = x.parentElement) {
+            if (x.tagName === 'A' || x.tagName === 'BUTTON') show.push(x);
+          }
+          parts.push({ node: n, full: n.nodeValue, show });
+        }
+        l._typeParts = parts;
+        l.querySelectorAll('a, button').forEach((x) => { x.style.visibility = 'hidden'; });
+        parts.forEach((p) => { p.node.nodeValue = ''; });
+      } else {
+        l.dataset.full = l.textContent;
+        l.textContent = '';
+      }
     });
     this._typeLines = lines;
+    this._typeRoot = el;
     if (this.reducedMotion()) this.skipTypewriter();
     else this.startTypewriter(lines);
     this.startKaomoji(el);
@@ -2527,51 +2552,107 @@ class Component extends DCLogic {
   skipTypewriter = () => {
     const lines = this._typeLines;
     if (this._typeDone || !lines) return;
-    clearTimeout(this._typeT);
+    this._typeGen = (this._typeGen || 0) + 1;   // stops every running track
     lines.forEach((line) => {
-      if (line.querySelector('a')) line.style.opacity = '1';
-      else line.textContent = line.dataset.full;
-      if (line.dataset.cursor && line.nextElementSibling) line.nextElementSibling.dataset.on = '';
+      if (line._typeParts) {
+        line._typeParts.forEach((p) => { p.node.nodeValue = p.full; p.show.forEach((x) => { x.style.visibility = ''; }); });
+      } else if (line.dataset.full != null) line.textContent = line.dataset.full;
+      this.onLineTyped(line);
     });
     [this.photoBoxEl, this.logBoxEl, this.clientsBoxEl].forEach((n) => { if (n) n.style.opacity = '1'; });
     this.startPixelReveal();
     this._typeDone = true;
   };
 
-  startTypewriter(lines) {
-    clearTimeout(this._typeT);
-    let i = 0;
-    this._typeDone = false;
-    const next = () => {
-      if (i >= lines.length) { this._typeDone = true; return; }
-      if (i === 4 && this.logBoxEl) this.logBoxEl.style.opacity = '1'; // log box appears as its text starts
-      const line = lines[i];
-      if (line.querySelector('a')) {
-        requestAnimationFrame(() => { line.style.opacity = '1'; });
-        i++;
-        this._typeT = setTimeout(next, this.LINE_PAUSE_MS);
-        return;
-      }
-      const full = line.dataset.full;
-      const speed = line.dataset.fast ? this.TYPE_SPEED_MS / 2 : this.TYPE_SPEED_MS;
-      let c = 0;
-      const type = () => {
+  /** What a line's start and end set off, keyed by the line itself rather
+      than its position, so moving a block can't shift the cues. */
+  onLineStart(line) {
+    if (line.dataset.kaomoji && this.logBoxEl) this.logBoxEl.style.opacity = '1';  // the bio's box appears as its text starts
+  }
+  onLineTyped(line) {
+    // the contact heading's cursor blinks once its line is typed, never
+    // before: a lone underscore further down would read as a stray glyph
+    if (line.dataset.cursor && line.nextElementSibling) line.nextElementSibling.dataset.on = '';
+  }
+
+  typeLine(line, gen, done) {
+    const speed = line.dataset.fast ? this.TYPE_SPEED_MS / 2 : this.TYPE_SPEED_MS;
+    const alive = () => gen === this._typeGen;
+    this.onLineStart(line);
+    const finish = () => { this.onLineTyped(line); done(); };
+    if (line._typeParts) {
+      const parts = line._typeParts;
+      let n = 0, c = 0;
+      const step = () => {
+        if (!alive()) return;
+        while (n < parts.length && c >= parts[n].full.length) { n++; c = 0; }
+        if (n >= parts.length) { finish(); return; }
+        const part = parts[n];
+        if (c === 0) part.show.forEach((x) => { x.style.visibility = ''; });
         c++;
-        line.textContent = full.slice(0, c);
-        if (c < full.length) this._typeT = setTimeout(type, speed);
-        else {
-          i++;
-          if (i === 1 && this.photoBoxEl) { this.photoBoxEl.style.opacity = '1'; this.startPixelReveal(); } // after first title line (idx0) finishes
-          if (i === 6 && this.clientsBoxEl) this.clientsBoxEl.style.opacity = '1'; // after CLIENTS heading (idx5) finishes
-          // the contact heading's cursor blinks once its line is typed, never
-          // before: a lone underscore further down would read as a stray glyph
-          if (line.dataset.cursor && line.nextElementSibling) line.nextElementSibling.dataset.on = '';
-          this._typeT = setTimeout(next, this.LINE_PAUSE_MS);
-        }
+        part.node.nodeValue = part.full.slice(0, c);
+        setTimeout(step, speed);
       };
-      type();
+      step();
+      return;
+    }
+    const full = line.dataset.full || '';
+    let c = 0;
+    const type = () => {
+      if (!alive()) return;
+      c++;
+      line.textContent = full.slice(0, c);
+      if (c < full.length) setTimeout(type, speed);
+      else finish();
+    };
+    type();
+  }
+
+  runTypeTrack(lines, gen, done) {
+    let i = 0;
+    const next = () => {
+      if (gen !== this._typeGen) return;
+      if (i >= lines.length) { if (done) done(); return; }
+      this.typeLine(lines[i++], gen, () => setTimeout(next, this.LINE_PAUSE_MS));
     };
     next();
+  }
+
+  /** The terminal types in three acts: the title; then the page body; then
+      CLIENTS. In two columns the body is two tracks typing at once, contact
+      starting a beat after the readout, so the right side isn't left blank
+      until the left one finishes. In one column they run in reading order.
+      CLIENTS spans the full width under both, so it waits for both. */
+  startTypewriter(lines) {
+    const gen = this._typeGen = (this._typeGen || 0) + 1;
+    this._typeDone = false;
+    const root = this._typeRoot || document;
+    const grid = root.querySelector('.info-grid');
+    const colA = root.querySelector('.info-col-a');
+    const colB = root.querySelector('.info-col-b');
+    const clients = this.clientsBoxEl;
+    const inside = (box) => (l) => !!box && box.contains(l);
+    const head = lines.filter((l) => !(grid && grid.contains(l)) && !(clients && clients.contains(l)));
+    const trackA = lines.filter(inside(colA));
+    const trackB = lines.filter(inside(colB));
+    const tail = lines.filter(inside(clients));
+    const twoCol = !!grid && getComputedStyle(grid).display === 'grid';
+    const ending = () => {
+      if (gen !== this._typeGen) return;
+      if (clients) clients.style.opacity = '1';
+      this.runTypeTrack(tail, gen, () => { if (gen === this._typeGen) this._typeDone = true; });
+    };
+    this.runTypeTrack(head, gen, () => {
+      if (this.photoBoxEl) { this.photoBoxEl.style.opacity = '1'; this.startPixelReveal(); }
+      if (twoCol) {
+        let left = 2;
+        const one = () => { if (--left === 0) ending(); };
+        this.runTypeTrack(trackA, gen, one);
+        setTimeout(() => this.runTypeTrack(trackB, gen, one), this.TRACK_B_DELAY_MS);
+      } else {
+        this.runTypeTrack(trackA, gen, () => this.runTypeTrack(trackB, gen, ending));
+      }
+    });
   }
 
   flashVolume() {
