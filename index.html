@@ -640,6 +640,39 @@
     box-shadow:0 0 14px oklch(0.86 0.17 205 / .5);}
   .info-back div{font-family:'VT323',monospace;font-size:15px;letter-spacing:.12em;
     color:var(--btn-label);}
+  /* The whole site refuses text selection (a television has none), but an
+     address you can't copy is a dead end the moment mailto has no mail app
+     behind it. The contact lines are the one exception. */
+  #dc-root .info-contact a,#dc-root .info-contact [data-selectable]{-webkit-user-select:text;user-select:text;}
+  /* SYS. INFO is the about-and-contact page, so the control that opens it is
+     one button: pill and label together, with a hit area that reaches 44px
+     however small the decoder draws them. */
+  .sysinfo-btn{position:relative;display:flex;flex-direction:column;align-items:center;
+    gap:calc(6px * var(--dec, 1));background:none;border:none;padding:0;margin:0;
+    cursor:pointer;font:inherit;color:inherit;}
+  .sysinfo-btn::before{content:"";position:absolute;left:50%;top:50%;
+    width:max(100%, 44px);height:max(100%, 44px);transform:translate(-50%,-50%);}
+  .sysinfo-btn:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:4px;border-radius:4px;}
+  /* The contact block's heading: the same face and size as SYSTEM INFO, so the
+     page has two titles, who and how to reach them. */
+  .info-contact-title{font-family:'Jersey 10',monospace;font-size:27px;line-height:1.1;
+    letter-spacing:.06em;font-weight:normal;margin:0;
+    text-shadow:0 0 6px oklch(0.8 0.17 205 / .4);}
+  .info-cursor{display:inline-block;visibility:hidden;animation:info-cursor 1.06s steps(1) infinite;}
+  .info-cursor[data-on]{visibility:visible;}
+  @keyframes info-cursor{50%{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.info-cursor{animation:none;}}
+  .info-contact a{text-decoration:underline;text-underline-offset:.18em;}
+  /* Email is the way in, so it reads as the primary action: the page's one
+     filled block, black on phosphor. */
+  .info-contact a.info-primary{background:oklch(0.8 0.17 205);color:#000;text-decoration:none;
+    padding:0 .3em;}
+  .info-contact a:focus-visible,.info-copy:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
+  .info-copy{font:inherit;font-size:max(.7em, 13px);letter-spacing:.08em;color:oklch(0.85 0.1 205);
+    background:none;border:none;padding:.35em .2em;margin-left:.4em;cursor:pointer;
+    vertical-align:middle;}
+  .info-copy:hover{color:oklch(0.8 0.17 205);}
+  .info-title:focus{outline:none;}
 </style>
 </helmet>
 <div ref="{{ rootRef }}" class="app-root" style="width:100%;display:flex;justify-content:center;align-items:flex-start;font-family:'Poppins',sans-serif;background:linear-gradient(135deg, oklch(0.73 0.012 205), oklch(0.60 0.013 205));overflow:hidden;position:relative;">
@@ -840,14 +873,14 @@
         </sc-if>
 
         <sc-if value="{{ infoOpen }}" hint-placeholder-val="{{ false }}">
-          <div class="info-page">
+          <div class="info-page" role="dialog" aria-labelledby="sysinfo-title">
             <div class="info-frame">
               <div style="position:absolute;top:6px;bottom:6px;right:5px;width:5px;background:oklch(0.8 0.17 205 / .15);z-index:2;"></div>
               <div ref="{{ infoScrollThumbRef }}" style="position:absolute;top:6px;right:5px;width:5px;height:40px;background:oklch(0.8 0.17 205);box-shadow:0 0 6px oklch(0.8 0.17 205 / .5);z-index:2;"></div>
               <div ref="{{ infoScrollRef }}" onscroll="{{ onInfoScroll }}" data-no-scrollbar="true" style="position:absolute;inset:0;overflow-y:scroll;overflow-x:hidden;touch-action:none;overscroll-behavior:contain;scrollbar-width:none;padding:16px 26px 16px 16px;font-size:clamp(16px,1.5vw + 11px,23px);line-height:1.55;letter-spacing:.03em;-webkit-overflow-scrolling:touch;">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                 <div style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
-                <div data-type-line="true" style="font-family:'Jersey 10',monospace;font-size:27px;text-align:center;letter-spacing:.1em;text-shadow:0 0 6px oklch(0.8 0.17 205 / .4);white-space:nowrap;">SYSTEM INFO</div>
+                <h2 id="sysinfo-title" class="info-title" tabindex="-1" data-type-line="true" style="margin:0;font-weight:normal;font-family:'Jersey 10',monospace;font-size:27px;line-height:inherit;text-align:center;letter-spacing:.1em;text-shadow:0 0 6px oklch(0.8 0.17 205 / .4);white-space:nowrap;">SYSTEM INFO</h2>
                 <div style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
               </div>
 
@@ -913,6 +946,24 @@
                   <div data-type-line="true" data-fast="true" data-kaomoji="true" style="color:oklch(0.85 0.1 205);font-size:19px;line-height:1.2;">Experienced in building motion design systems, crafting creative concepts, and bringing brands to life through design and animation. Aims for playful, purposeful, polished motion — nudges keyframes into the night to get it just right! o(^^o)</div>
                 </div>
               </div>
+              <!-- Contact comes straight after who and what, above the clients
+                   box, so on a laptop it is on screen without scrolling. Email
+                   leads as the page's one filled block; the address and the
+                   number can be copied for when mailto has no mail app behind
+                   it. Vimeo is the archive, not a way to reach anyone, so it
+                   sits apart at the end. -->
+              <div class="info-contact" style="margin:0 0 28px;">
+                <div style="display:flex;align-items:baseline;">
+                  <h2 class="info-contact-title" data-type-line="true" data-cursor="true">&gt; TRANSMIT A MESSAGE</h2>
+                  <span class="info-contact-title info-cursor" aria-hidden="true">_</span>
+                </div>
+                <div data-type-line="true" style="margin-top:12px;">&gt; <a class="info-primary" href="mailto:noi.navve@gmail.com">EMAIL — noi.navve@gmail.com</a><button type="button" class="info-copy" onclick="{{ onCopyEmail }}" aria-label="Copy email address">{{ emailCopyLabel }}</button></div>
+                <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://wa.me/972525592525" target="_blank" rel="noopener">WHATSAPP — +972 52-559-2525</a><button type="button" class="info-copy" onclick="{{ onCopyPhone }}" aria-label="Copy phone number">{{ phoneCopyLabel }}</button></div>
+                <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" rel="noopener">LINKEDIN</a></div>
+                <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://www.instagram.com/noi.navve/" target="_blank" rel="noopener">INSTAGRAM</a></div>
+                <div data-type-line="true" style="margin-top:18px;color:oklch(0.85 0.1 205);">&gt; FULL ARCHIVE — <a href="https://vimeo.com/noina" target="_blank" rel="noopener">VIMEO</a></div>
+                <span role="status" style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">{{ copyStatus }}</span>
+              </div>
               <div ref="{{ clientsBoxRef }}" style="opacity:0;">
               <div style="border:1px solid oklch(0.8 0.17 205);border-radius:0;padding:3px 10px;background:#020402;display:flex;align-items:center;gap:10px;">
                 <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
@@ -927,18 +978,12 @@
                   <div style="height:1px;background:oklch(0.8 0.17 205);box-shadow:0 0 6px oklch(0.8 0.17 205 / .6);"></div>
                 </div>
               </div>
-              <div ref="{{ clientsSquareRef }}" style="border:1px solid oklch(0.8 0.17 205);border-top:none;border-radius:0;aspect-ratio:1/1;max-height:min(46vh,340px);width:100%;background:#020402;margin-bottom:24px;position:relative;overflow:hidden;">
+              <div ref="{{ clientsSquareRef }}" style="border:1px solid oklch(0.8 0.17 205);border-top:none;border-radius:0;aspect-ratio:1/1;max-height:min(36vh,240px);width:100%;background:#020402;margin-bottom:24px;position:relative;overflow:hidden;">
                 <div ref="{{ dvdBallRef }}" style="position:absolute;top:0;left:0;width:106px;height:106px;">
                   <div ref="{{ coinInnerRef }}" onclick="{{ onCoinClick }}" style="width:100%;height:100%;color:oklch(0.8 0.17 205);cursor:pointer;"></div>
                 </div>
               </div>
               </div>
-              <div data-type-line="true" style="margin:8px 0 4px;">CONTACT:</div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://vimeo.com/noina" target="_blank" style="text-decoration:underline;">VIMEO</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" style="text-decoration:underline;">LINKEDIN</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://www.instagram.com/noi.navve/" target="_blank" style="text-decoration:underline;">INSTAGRAM</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="mailto:noi.navve@gmail.com" style="text-decoration:underline;">EMAIL — noi.navve@gmail.com</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://wa.me/972525592525" target="_blank" style="text-decoration:underline;">TEL — 052-559-2525</a></div>
               </div>
             </div>
           </div>
@@ -988,8 +1033,10 @@
         </div>
         <div style="display:flex;align-items:center;justify-content:center;align-self:stretch;margin-right:calc(14px * var(--dec, 1));">
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6px * var(--dec, 1));">
-            <button onclick="{{ onToggleInfo }}" style="width:calc(32px * var(--dec, 1));height:calc(8px * var(--dec, 1));border-radius:9999px;background:oklch(0.40 0.09 205);border:none;padding:0;cursor:pointer;animation:sysinfo-blink 3s ease-in-out infinite;"></button>
-            <div data-sysinfo onclick="{{ onToggleInfo }}" style="font-family:'VT323',monospace;font-size:calc(9px * var(--dec, 1));color:var(--btn-label);letter-spacing:.04em;text-align:center;padding-right:.1em;margin-left:calc(2px * var(--dec, 1));cursor:pointer;">SYS. INFO</div>
+            <button type="button" class="sysinfo-btn" data-sysinfo onclick="{{ onToggleInfo }}" aria-label="About and contact (SYS. INFO)" title="About &amp; contact">
+              <span aria-hidden="true" style="display:block;width:calc(32px * var(--dec, 1));height:calc(8px * var(--dec, 1));border-radius:9999px;background:oklch(0.40 0.09 205);animation:sysinfo-blink 3s ease-in-out infinite;"></span>
+              <span aria-hidden="true" style="display:block;font-family:'VT323',monospace;font-size:calc(9px * var(--dec, 1));line-height:normal;color:var(--btn-label);letter-spacing:.04em;text-align:center;padding-right:.1em;margin-left:calc(2px * var(--dec, 1));">SYS. INFO</span>
+            </button>
           </div>
         </div>
         </div>
@@ -1368,7 +1415,7 @@ class Component extends DCLogic {
   ];
   tagQueue = [];
 
-  state = { index: 0, transitioning: false, muted: true, infoOpen: false, descOpen: false, descRendered: false, remoteOpen: false, dragging: false, remoteHeight: 300, videoReady: false, glitching: false, glowSource: 'PALETTE (fallback)', cmsSource: 'checking\u2026', fxOn: true, fps: 0, boxOn: false, boxKey: null, boxPage: 0, boxTyped: false, boxStaticOn: 0 };
+  state = { index: 0, transitioning: false, muted: true, infoOpen: false, descOpen: false, descRendered: false, remoteOpen: false, dragging: false, remoteHeight: 300, videoReady: false, glitching: false, glowSource: 'PALETTE (fallback)', cmsSource: 'checking\u2026', fxOn: true, fps: 0, boxOn: false, boxKey: null, boxPage: 0, boxTyped: false, boxStaticOn: 0, copied: null };
 
   constructor(props) {
     super(props);
@@ -2062,7 +2109,11 @@ class Component extends DCLogic {
 
   logBoxRef = (el) => { this.logBoxEl = el; };
   clientsBoxRef = (el) => { this.clientsBoxEl = el; };
-  dvdState = { x: 20, y: 30, vx: 140, vy: 110 }; // px/sec
+  // px/sec. The box is a 240px-tall strip now (it was 340), so the coin meets
+  // the top and bottom walls more often and each wall swaps the logo. These
+  // speeds keep a logo on screen about 1.7s on a laptop and about 1s on a
+  // phone: long enough to read, quick enough to see several per visit.
+  dvdState = { x: 20, y: 30, vx: 120, vy: 65 };
   coins = [];
   coinIdx = 0;
   loadCoins() {
@@ -2143,6 +2194,8 @@ class Component extends DCLogic {
     this._dvdRaf = requestAnimationFrame(step);
   }
   componentWillUnmount() {
+    this.setInfoInert(false);
+    clearTimeout(this._copyT);
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) =>
       document.removeEventListener(n, this.onGesture));
     cancelAnimationFrame(this._tvRaf);
@@ -2321,6 +2374,80 @@ class Component extends DCLogic {
     }, 1000);
   }
 
+  /** Copy an address or number for a visitor whose mailto opens nothing.
+      The clipboard API needs a secure context; everywhere else the old
+      textarea-and-execCommand route still works. Focus goes back to the button
+      either way, so a keyboard user stays where they were. */
+  copyText(text, key, e) {
+    const btn = e && e.currentTarget;
+    const done = (ok) => {
+      clearTimeout(this._copyT);
+      this.setState({ copied: ok ? key : 'fail:' + key });
+      this._copyT = setTimeout(() => this.setState({ copied: null }), 2200);
+    };
+    const fallback = () => {
+      let ok = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (err) { ok = false; }
+      if (btn && btn.focus) btn.focus({ preventScroll: true });
+      done(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => done(true), fallback);
+    } else fallback();
+  }
+
+  copyLabel(key) {
+    const c = this.state.copied;
+    if (c === key) return '[COPIED]';
+    if (c === 'fail:' + key) return '[COPY FAILED]';
+    return '[COPY]';
+  }
+
+  /** SYS. INFO behaves as a dialog for the keyboard and screen readers.
+      Everything outside the page and its BACK control is made inert while it
+      is open: every sibling along the path from either one up to <body>. That
+      takes the television, the decoder and the hidden SEO links out of the Tab
+      order without touching their markup. Focus moves to the page's title on
+      open and returns to the SYS. INFO button on close. */
+  setInfoInert(on) {
+    (this._inerted || []).forEach((n) => n.removeAttribute('inert'));
+    this._inerted = [];
+    if (!on) return;
+    const keep = [document.querySelector('.info-page'), document.querySelector('.info-back')].filter(Boolean);
+    if (!keep.length) return;
+    const path = new Set();
+    keep.forEach((n) => { for (let x = n; x && x !== document.body; x = x.parentElement) path.add(x); });
+    path.forEach((n) => {
+      const parent = n.parentElement;
+      if (!parent) return;
+      Array.from(parent.children).forEach((sib) => {
+        if (path.has(sib) || sib.hasAttribute('inert') || /^(SCRIPT|STYLE|LINK|META)$/.test(sib.tagName)) return;
+        sib.setAttribute('inert', '');
+        this._inerted.push(sib);
+      });
+    });
+  }
+
+  /** Waits for the page (or the television) to be in the DOM after the
+      switch, then fences it off and moves focus. A few frames at most. */
+  syncInfoFocus(open, tries = 0) {
+    requestAnimationFrame(() => {
+      const target = open ? document.getElementById('sysinfo-title') : document.querySelector('[data-sysinfo]');
+      if (open && !target && tries < 30) { this.syncInfoFocus(open, tries + 1); return; }
+      this.setInfoInert(open);
+      if (target) target.focus({ preventScroll: true });
+    });
+  }
+
   prepareTypewriter(el) {
     const lines = Array.from(el.querySelectorAll('[data-type-line]'));
     if (!lines.length) { requestAnimationFrame(() => this.prepareTypewriter(el)); return; }
@@ -2361,6 +2488,9 @@ class Component extends DCLogic {
           i++;
           if (i === 1 && this.photoBoxEl) { this.photoBoxEl.style.opacity = '1'; this.startPixelReveal(); } // after first title line (idx0) finishes
           if (i === 6 && this.clientsBoxEl) this.clientsBoxEl.style.opacity = '1'; // after CLIENTS heading (idx5) finishes
+          // the contact heading's cursor blinks once its line is typed, never
+          // before: a lone underscore further down would read as a stray glyph
+          if (line.dataset.cursor && line.nextElementSibling) line.nextElementSibling.dataset.on = '';
           this._typeT = setTimeout(next, this.LINE_PAUSE_MS);
         }
       };
@@ -2505,7 +2635,9 @@ class Component extends DCLogic {
   finishInfoTransition = () => {
     clearTimeout(this._infoTransT);
     if (!this.state.infoTransitioning) return;
+    const opening = !!this.state.infoTransitionTarget;
     this.setState((s) => ({ infoOpen: s.infoTransitionTarget, infoTransitioning: false, infoTransitionTarget: null }));
+    this.syncInfoFocus(opening);
     const el = this.transitionVideoEl;
     if (el) { try { el.pause(); el.currentTime = 0; el.loop = false; el.muted = true; } catch (e) {} }
     // the floor/wall/vignette are measured from live rects; the layout changes size when the
@@ -3960,6 +4092,13 @@ class Component extends DCLogic {
         ? "margin-top:0;position:relative;width:100%;height:100%;flex:1;"
         : `margin-top:0;position:relative;aspect-ratio:${channel.aspect};`,
       onCloseInfo: () => this.startInfoTransition(false),
+      onCopyEmail: (e) => this.copyText('noi.navve@gmail.com', 'email', e),
+      onCopyPhone: (e) => this.copyText('+972 52-559-2525', 'phone', e),
+      emailCopyLabel: this.copyLabel('email'),
+      phoneCopyLabel: this.copyLabel('phone'),
+      copyStatus: this.state.copied === 'email' ? 'Email address copied'
+        : this.state.copied === 'phone' ? 'Phone number copied'
+        : this.state.copied ? 'Could not copy. Select the text to copy it by hand.' : '',
       infoPagePadding: this.state.infoOpen ? '72px 64px 44px' : '16px',
       infoBorderStyle: this.state.infoBorderStyle || '4px double oklch(0.8 0.17 205)',
       infoScrollRef: this.infoScrollRef,
