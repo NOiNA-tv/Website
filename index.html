@@ -632,14 +632,29 @@
   .info-frame{position:relative;flex:1;min-width:0;background:#000;
     border:1px solid oklch(0.8 0.17 205);outline:1px solid oklch(0.8 0.17 205);
     outline-offset:3px;}
+  /* BACK is one button, pill and label together, at least 88x48 so a thumb
+     can't miss it. The visible marks are the same as before. */
   .info-back{position:fixed;left:50%;transform:translateX(-50%);
-    bottom:calc(var(--info-m) * 1.8);z-index:120;display:flex;
-    flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
-  .info-back button{width:74px;height:16px;border-radius:9999px;border:none;padding:0;
-    cursor:pointer;background:oklch(0.86 0.17 205);
-    box-shadow:0 0 14px oklch(0.86 0.17 205 / .5);}
-  .info-back div{font-family:'VT323',monospace;font-size:15px;letter-spacing:.12em;
-    color:var(--btn-label);}
+    bottom:calc(var(--info-m) * 1.8 - 6px);z-index:120;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:7px;
+    min-width:88px;min-height:48px;padding:6px 7px;margin:0;background:none;border:none;
+    cursor:pointer;font:inherit;}
+  .info-back:focus-visible{outline:2px solid oklch(0.86 0.17 205);outline-offset:2px;border-radius:6px;}
+  .info-back-pill{display:block;width:74px;height:16px;border-radius:9999px;
+    background:oklch(0.86 0.17 205);box-shadow:0 0 14px oklch(0.86 0.17 205 / .5);}
+  .info-back-label{display:block;font-family:'VT323',monospace;font-size:15px;line-height:1;
+    letter-spacing:.12em;color:var(--btn-label);}
+  /* Contact lines are at least 44px tall, and every link and COPY button
+     reaches the full height of its line, so a thumb has a target even where
+     the text is small. */
+  .info-contact .info-line{display:flex;align-items:center;flex-wrap:wrap;column-gap:.35em;min-height:44px;}
+  .info-contact .info-line a,.info-contact .info-copy{position:relative;}
+  .info-contact .info-line a::after,.info-contact .info-copy::after{content:"";position:absolute;
+    left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%);}
+  .info-portrait:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
+  /* Reduced motion: the terminal prints at once (handled in script), and the
+     two loops that never stop, the blinking pills and the cursor, stand still. */
+  @media (prefers-reduced-motion:reduce){[style*="sysinfo-blink"]{animation:none !important;}}
   /* The whole site refuses text selection (a television has none), but an
      address you can't copy is a dead end the moment mailto has no mail app
      behind it. The contact lines are the one exception. */
@@ -669,8 +684,7 @@
     padding:0 .3em;}
   .info-contact a:focus-visible,.info-copy:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
   .info-copy{font:inherit;font-size:max(.7em, 13px);letter-spacing:.08em;color:oklch(0.85 0.1 205);
-    background:none;border:none;padding:.35em .2em;margin-left:.4em;cursor:pointer;
-    vertical-align:middle;}
+    background:none;border:none;padding:.35em .2em;margin:0;cursor:pointer;}
   .info-copy:hover{color:oklch(0.8 0.17 205);}
   .info-title:focus{outline:none;}
 </style>
@@ -885,7 +899,7 @@
               </div>
 
               <div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:16px;">
-                <div ref="{{ photoBoxRef }}" onclick="{{ onPortraitTap }}" title="Tap me" style="flex-shrink:0;position:relative;width:152px;height:213px;opacity:0;border:2px dashed oklch(0.8 0.17 205);cursor:pointer;">
+                <div ref="{{ photoBoxRef }}" onclick="{{ onPortraitTap }}" class="info-portrait" data-portrait="true" role="button" tabindex="0" aria-label="Noi Navve. Play portrait animation" title="Tap me" style="flex-shrink:0;position:relative;width:152px;height:213px;opacity:0;border:2px dashed oklch(0.8 0.17 205);cursor:pointer;">
                   <div style="position:absolute;inset:6px;">
                     <image-slot id="profile-photo" shape="rect" style="width:100%;height:100%;visibility:hidden;pointer-events:none;" placeholder="Photo" src="./assets/portrait-1.png"></image-slot>
                     <canvas ref="{{ pixelRevealRef }}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
@@ -911,15 +925,15 @@
                      cadence: the label types, then its answer. -->
                 <div style="text-align:left;letter-spacing:-.02em;margin-top:calc(8px + .09em);height:calc(197px - .16em);display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">OPERATOR</div>
+                    <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">OPERATOR</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">NOI NAVVE</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">ROLE</div>
+                    <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">ROLE</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">MOTION DESIGNER</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">UPTIME</div>
+                    <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">UPTIME</div>
                     <!-- The only long value in the block, and the photograph
                          beside it is a fixed 152px, so on a narrow phone this
                          is the one line with nowhere to go. It shrinks to the
@@ -930,11 +944,11 @@
                     <div data-type-line="true" style="font-size:min(1.06em, calc((100vw - 225px) / 11.5));line-height:1;white-space:nowrap;">{{ uptime }}</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">SIGNAL SOURCE</div>
+                    <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">SIGNAL SOURCE</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">GIV'ATAYIM, IL</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">STATUS</div>
+                    <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">STATUS</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">OPEN TO WORK</div>
                   </div>
                 </div>
@@ -957,11 +971,11 @@
                   <h2 class="info-contact-title" data-type-line="true" data-cursor="true">&gt; TRANSMIT A MESSAGE</h2>
                   <span class="info-contact-title info-cursor" aria-hidden="true">_</span>
                 </div>
-                <div data-type-line="true" style="margin-top:12px;">&gt; <a class="info-primary" href="mailto:noi.navve@gmail.com" target="_blank" rel="noopener">EMAIL — noi.navve@gmail.com</a><button type="button" class="info-copy" onclick="{{ onCopyEmail }}" aria-label="Copy email address">{{ emailCopyLabel }}</button></div>
-                <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://wa.me/972525592525" target="_blank" rel="noopener">WHATSAPP — +972 52-559-2525</a><button type="button" class="info-copy" onclick="{{ onCopyPhone }}" aria-label="Copy phone number">{{ phoneCopyLabel }}</button></div>
-                <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" rel="noopener">LINKEDIN</a></div>
-                <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://www.instagram.com/noi.navve/" target="_blank" rel="noopener">INSTAGRAM</a></div>
-                <div data-type-line="true" style="margin-top:18px;color:oklch(0.85 0.1 205);">&gt; FULL ARCHIVE — <a href="https://vimeo.com/noina" target="_blank" rel="noopener">VIMEO</a></div>
+                <div class="info-line" data-type-line="true" style="margin-top:8px;">&gt; <a class="info-primary" href="mailto:noi.navve@gmail.com" target="_blank" rel="noopener">EMAIL — noi.navve@gmail.com</a><button type="button" class="info-copy" onclick="{{ onCopyEmail }}" aria-label="Copy email address">{{ emailCopyLabel }}</button></div>
+                <div class="info-line" data-type-line="true">&gt; <a href="https://wa.me/972525592525" target="_blank" rel="noopener">WHATSAPP — +972 52-559-2525</a><button type="button" class="info-copy" onclick="{{ onCopyPhone }}" aria-label="Copy phone number">{{ phoneCopyLabel }}</button></div>
+                <div class="info-line" data-type-line="true">&gt; <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" rel="noopener">LINKEDIN</a></div>
+                <div class="info-line" data-type-line="true">&gt; <a href="https://www.instagram.com/noi.navve/" target="_blank" rel="noopener">INSTAGRAM</a></div>
+                <div class="info-line" data-type-line="true" style="margin-top:10px;color:oklch(0.85 0.1 205);">&gt; FULL ARCHIVE — <a href="https://vimeo.com/noina" target="_blank" rel="noopener">VIMEO</a></div>
                 <span role="status" style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">{{ copyStatus }}</span>
               </div>
               <div ref="{{ clientsBoxRef }}" style="opacity:0;">
@@ -1001,10 +1015,10 @@
       <video ref="{{ transitionVideoRef }}" src="./assets/static-noise-transition.mp4" playsinline preload="auto" onEnded="{{ onTransitionEnded }}" style="position:fixed;inset:0;width:100vw;height:100dvh;object-fit:cover;z-index:999;background:#000;opacity:{{ infoTransitioning }};pointer-events:none;"></video>
 
       <sc-if value="{{ infoOpen }}" hint-placeholder-val="{{ false }}">
-        <div class="info-back">
-          <button onclick="{{ onCloseInfo }}" aria-label="Back"></button>
-          <div onclick="{{ onCloseInfo }}">BACK</div>
-        </div>
+        <button type="button" class="info-back" onclick="{{ onCloseInfo }}">
+          <span class="info-back-pill" aria-hidden="true"></span>
+          <span class="info-back-label">BACK</span>
+        </button>
       </sc-if>
 
       <sc-if value="{{ !infoOpen }}" hint-placeholder-val="{{ true }}">
@@ -1972,7 +1986,14 @@ class Component extends DCLogic {
 
   TYPE_SPEED_MS = 8; // ms per character — ask to adjust if too fast/slow
   LINE_PAUSE_MS = 55; // pause between lines
-  photoBoxRef = (el) => { this.photoBoxEl = el; };
+  photoBoxRef = (el) => {
+    this.photoBoxEl = el;
+    // <image-slot> is only the photo's source; the box itself is the control.
+    // Inert keeps its shadow contents out of the Tab order (it used to take
+    // two unnamed stops) without editing the generated component.
+    const slot = el && el.querySelector('image-slot');
+    if (slot) slot.setAttribute('inert', '');
+  };
   // fixed size (matches the photo box's inner inset: 114-2*6 / 160-2*6) — hardcoded rather
   // than measured via getBoundingClientRect, which can race with layout and return 0x0.
   PIXEL_REVEAL_W = 140;
@@ -2040,6 +2061,12 @@ class Component extends DCLogic {
   }
   _runPixelReveal(el) {
     const myGen = ++this._pixelRevealGen;
+    if (this.reducedMotion()) {
+      el.style.display = 'none';
+      const slot = el.parentElement.querySelector('image-slot');
+      if (slot) slot.style.visibility = 'visible';
+      return;
+    }
     const cell = 16, durationMs = 850, delayMs = 250;
     const cols = Math.ceil(el.width / cell), rows = Math.ceil(el.height / cell);
     const cells = [];
@@ -2100,6 +2127,9 @@ class Component extends DCLogic {
     if (!v) return;
     const hide = () => { v.style.opacity = '0'; try { v.pause(); v.currentTime = 0; } catch (e) {} };
     try { v.currentTime = 0; } catch (e) {}
+    // the clip has a voice; it speaks only if the set had sound on before the
+    // page opened (SYS. INFO mutes the TV and remembers how it was)
+    v.muted = this._mutedBeforeInfo !== false;
     v.onended = hide;
     v.onerror = hide;
     v.style.opacity = '1';
@@ -2161,7 +2191,7 @@ class Component extends DCLogic {
     if (el) { this.loadCoins(); this.startDvdAnimation(); }
     // the bounce loop used to keep requesting frames after the info page closed, doing nothing
     // forever. It only exists while the CLIENTS box is mounted.
-    else { cancelAnimationFrame(this._dvdRaf); this._dvdRaf = null; }
+    else { cancelAnimationFrame(this._dvdRaf); clearInterval(this._dvdStill); this._dvdRaf = null; }
   };
   updateDvdBounds() {
     if (!this.clientsSquareEl) return;
@@ -2170,6 +2200,21 @@ class Component extends DCLogic {
   }
   startDvdAnimation() {
     if (this._dvdRaf) return;
+    // reduced motion: the coin stands still in the middle of the box and the
+    // logo changes in place, so every client still gets its turn
+    if (this.reducedMotion()) {
+      const place = () => {
+        if (!this.dvdBallEl || !this.dvdBallEl.isConnected) { clearInterval(this._dvdStill); this._dvdRaf = null; return; }
+        const w = this._dvdBoundW || (this.clientsSquareEl && this.clientsSquareEl.clientWidth) || 0;
+        const h = this._dvdBoundH || (this.clientsSquareEl && this.clientsSquareEl.clientHeight) || 0;
+        this.dvdBallEl.style.transform = `translate(${Math.max(0, (w - 106) / 2)}px, ${Math.max(0, (h - 106) / 2)}px)`;
+      };
+      this._dvdRaf = -1;   // marks the loop as running so it is not started twice
+      requestAnimationFrame(place);
+      clearInterval(this._dvdStill);
+      this._dvdStill = setInterval(() => { place(); this.swapCoin(); }, 2200);
+      return;
+    }
     let last = performance.now();
     const size = 106;
     const step = (now) => {
@@ -2310,7 +2355,11 @@ class Component extends DCLogic {
       this._infoScrollRo.observe(el);
     }
     this.updateInfoScrollThumb();
-    if (el && !this._infoInited) { this._infoInited = true; this.prepareTypewriter(el); }
+    if (el && !this._infoInited) {
+      this._infoInited = true;
+      ['pointerdown', 'wheel', 'touchstart'].forEach((n) => el.addEventListener(n, this.skipTypewriter, { passive: true }));
+      this.prepareTypewriter(el);
+    }
     if (!el) this._infoInited = false;
   };
 
@@ -2459,9 +2508,32 @@ class Component extends DCLogic {
       if (l.querySelector('a')) { l.style.opacity = '0'; l.style.transition = 'opacity 150ms'; }
       else { l.textContent = ''; }
     });
-    this.startTypewriter(lines);
+    this._typeLines = lines;
+    if (this.reducedMotion()) this.skipTypewriter();
+    else this.startTypewriter(lines);
     this.startKaomoji(el);
   }
+
+  reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /** Print the whole terminal at once: for reduced motion, and for anyone who
+      presses a key, taps or scrolls while it is still typing. Same end state
+      as the typewriter reaching its last line. */
+  skipTypewriter = () => {
+    const lines = this._typeLines;
+    if (this._typeDone || !lines) return;
+    clearTimeout(this._typeT);
+    lines.forEach((line) => {
+      if (line.querySelector('a')) line.style.opacity = '1';
+      else line.textContent = line.dataset.full;
+      if (line.dataset.cursor && line.nextElementSibling) line.nextElementSibling.dataset.on = '';
+    });
+    [this.photoBoxEl, this.logBoxEl, this.clientsBoxEl].forEach((n) => { if (n) n.style.opacity = '1'; });
+    this.startPixelReveal();
+    this._typeDone = true;
+  };
 
   startTypewriter(lines) {
     clearTimeout(this._typeT);
@@ -3073,7 +3145,9 @@ class Component extends DCLogic {
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const k = e.key.toLowerCase();
     if (this.state.infoOpen) {
-      if (k === 'i' || k === 'escape') { e.preventDefault(); this.startInfoTransition(false); }
+      if (k === 'i' || k === 'escape') { e.preventDefault(); this.startInfoTransition(false); return; }
+      if (!this._typeDone && k !== 'tab' && k !== 'shift') this.skipTypewriter();
+      if ((k === 'enter' || k === ' ') && t && t.dataset && t.dataset.portrait) { e.preventDefault(); this.onPortraitTap(); }
       return;
     }
     if (k === 'arrowup') { e.preventDefault(); this.onPrevPress(); }
