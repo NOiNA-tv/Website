@@ -655,6 +655,9 @@
     .info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
       column-gap:clamp(28px,3.2vw,56px);align-items:start;}
     .info-col-b{padding-top:2px;}
+    /* the readout has one more line since UPTIME split in two; a touch
+       smaller here keeps its first and last lines on the photo's edges */
+    .info-readout{font-size:.94em;}
     .info-col-b .info-contact-title{margin-top:-.12em;}
   }
   .info-portrait:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
@@ -943,7 +946,7 @@
                      that used to carry the eye across are no longer needed.
                      Each half is its own typed line, which keeps the terminal
                      cadence: the label types, then its answer. -->
-                <div style="text-align:left;letter-spacing:-.02em;margin-top:calc(8px + .09em);height:calc(197px - .16em);display:flex;flex-direction:column;justify-content:space-between;">
+                <div class="info-readout" style="text-align:left;letter-spacing:-.02em;margin-top:calc(8px + .09em);min-height:calc(197px - .16em);display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
                     <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">OPERATOR</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">NOI NAVVE</div>
@@ -954,14 +957,13 @@
                   </div>
                   <div>
                     <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">UPTIME</div>
-                    <!-- The only long value in the block, and the photograph
-                         beside it is a fixed 152px, so on a narrow phone this
-                         is the one line with nowhere to go. It shrinks to the
-                         width actually left over — 100vw less the photo, the
-                         gap and the page's margins — and stops shrinking as
-                         soon as it fits at full size, which is everywhere above
-                         about 500px. Clipping the readout would be worse. -->
-                    <div data-type-line="true" style="font-size:min(1.06em, calc((100vw - 225px) / 11.5));line-height:1;white-space:nowrap;">{{ uptime }}</div>
+                    <!-- What a hirer wants from this pair is the years, so they
+                         lead; the live counter (the joke) follows underneath,
+                         at label size. It shrinks with the width left beside
+                         the 152px photograph on narrow phones, and stops
+                         shrinking as soon as it fits. -->
+                    <div data-type-line="true" style="font-size:1.06em;line-height:1;white-space:nowrap;">{{ uptimeYears }}</div>
+                    <div data-type-line="true" style="font-size:min(max(.6em, 12px), calc((100vw - 225px) / 13));line-height:1;margin-top:2px;letter-spacing:.06em;color:oklch(0.85 0.1 205);white-space:nowrap;">{{ uptime }}</div>
                   </div>
                   <div>
                     <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">SIGNAL SOURCE</div>
@@ -4215,6 +4217,7 @@ class Component extends DCLogic {
       pingTextRef: this.pingTextRef,
       pingAvatarRef: this.pingAvatarRef,
       uptime: this.uptime(),
+      uptimeYears: ((this.uptime().match(/^(\d+)Y/) || [0, '0'])[1]) + 'Y ON AIR',
       // ?debug=glow — is the glow reading frames, or on its palette fallback?
       showGlowDebug: typeof location !== 'undefined' && /[?&]debug=glow\b/.test(location.search),
       // ?debug=cms — did the bucket's channels.json load, and if not, why not?
