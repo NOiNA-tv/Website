@@ -957,7 +957,7 @@
                   <h2 class="info-contact-title" data-type-line="true" data-cursor="true">&gt; TRANSMIT A MESSAGE</h2>
                   <span class="info-contact-title info-cursor" aria-hidden="true">_</span>
                 </div>
-                <div data-type-line="true" style="margin-top:12px;">&gt; <a class="info-primary" href="mailto:noi.navve@gmail.com">EMAIL — noi.navve@gmail.com</a><button type="button" class="info-copy" onclick="{{ onCopyEmail }}" aria-label="Copy email address">{{ emailCopyLabel }}</button></div>
+                <div data-type-line="true" style="margin-top:12px;">&gt; <a class="info-primary" href="mailto:noi.navve@gmail.com" target="_blank" rel="noopener">EMAIL — noi.navve@gmail.com</a><button type="button" class="info-copy" onclick="{{ onCopyEmail }}" aria-label="Copy email address">{{ emailCopyLabel }}</button></div>
                 <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://wa.me/972525592525" target="_blank" rel="noopener">WHATSAPP — +972 52-559-2525</a><button type="button" class="info-copy" onclick="{{ onCopyPhone }}" aria-label="Copy phone number">{{ phoneCopyLabel }}</button></div>
                 <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" rel="noopener">LINKEDIN</a></div>
                 <div data-type-line="true" style="margin-top:6px;">&gt; <a href="https://www.instagram.com/noi.navve/" target="_blank" rel="noopener">INSTAGRAM</a></div>
@@ -2111,9 +2111,9 @@ class Component extends DCLogic {
   clientsBoxRef = (el) => { this.clientsBoxEl = el; };
   // px/sec. The box is a 240px-tall strip now (it was 340), so the coin meets
   // the top and bottom walls more often and each wall swaps the logo. These
-  // speeds keep a logo on screen about 1.7s on a laptop and about 1s on a
+  // speeds keep a logo on screen about 1.4s on a laptop and under 1s on a
   // phone: long enough to read, quick enough to see several per visit.
-  dvdState = { x: 20, y: 30, vx: 120, vy: 65 };
+  dvdState = { x: 20, y: 30, vx: 150, vy: 85 };
   coins = [];
   coinIdx = 0;
   loadCoins() {
