@@ -632,14 +632,95 @@
   .info-frame{position:relative;flex:1;min-width:0;background:#000;
     border:1px solid oklch(0.8 0.17 205);outline:1px solid oklch(0.8 0.17 205);
     outline-offset:3px;}
+  /* BACK is one button, pill and label together, at least 88x48 so a thumb
+     can't miss it. The visible marks are the same as before. */
   .info-back{position:fixed;left:50%;transform:translateX(-50%);
-    bottom:calc(var(--info-m) * 1.8);z-index:120;display:flex;
-    flex-direction:column;align-items:center;gap:7px;cursor:pointer;}
-  .info-back button{width:74px;height:16px;border-radius:9999px;border:none;padding:0;
-    cursor:pointer;background:oklch(0.86 0.17 205);
-    box-shadow:0 0 14px oklch(0.86 0.17 205 / .5);}
-  .info-back div{font-family:'VT323',monospace;font-size:15px;letter-spacing:.12em;
-    color:var(--btn-label);}
+    bottom:calc(var(--info-m) * 1.8 - 6px);z-index:120;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:7px;
+    min-width:88px;min-height:48px;padding:6px 7px;margin:0;background:none;border:none;
+    cursor:pointer;font:inherit;}
+  .info-back:focus-visible{outline:2px solid oklch(0.86 0.17 205);outline-offset:2px;border-radius:6px;}
+  .info-back-pill{display:block;width:74px;height:16px;border-radius:9999px;
+    background:oklch(0.86 0.17 205);box-shadow:0 0 14px oklch(0.86 0.17 205 / .5);}
+  .info-back-label{display:block;font-family:'VT323',monospace;font-size:15px;line-height:1;
+    letter-spacing:.12em;color:var(--btn-label);}
+  /* Contact lines are at least 44px tall, and every link and COPY button
+     reaches the full height of its line, so a thumb has a target even where
+     the text is small. */
+  .info-contact .info-line{display:flex;align-items:center;flex-wrap:wrap;column-gap:.35em;min-height:44px;}
+  .info-contact .info-line a,.info-contact .info-copy{position:relative;}
+  .info-contact .info-line a::after,.info-contact .info-copy::after{content:"";position:absolute;
+    left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%);}
+  /* also two columns on short, wide screens, so contact is beside the
+     readout rather than two screens below it */
+  @media (min-width:1024px), (max-height:520px) and (min-width:700px){
+    .info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      column-gap:clamp(28px,3.2vw,56px);align-items:start;}
+    .info-col-b{padding-top:2px;}
+    /* the readout has one more line since UPTIME split in two; a touch
+       smaller here keeps its first and last lines on the photo's edges */
+    .info-readout{font-size:.94em;}
+    .info-grid .info-readout{row-gap:0;}
+    .info-col-b .info-contact-title{margin-top:-.12em;}
+  }
+  .info-portrait:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
+  /* Reduced motion: the terminal prints at once (handled in script), and the
+     two loops that never stop, the blinking pills and the cursor, stand still.
+     The client coin keeps bouncing on purpose: it is the clients list. */
+  @media (prefers-reduced-motion:reduce){[style*="sysinfo-blink"]{animation:none !important;}}
+  /* The whole site refuses text selection (a television has none), but an
+     address you can't copy is a dead end the moment mailto has no mail app
+     behind it. The contact lines are the one exception. */
+  #dc-root .info-contact a,#dc-root .info-contact [data-selectable]{-webkit-user-select:text;user-select:text;}
+  /* SYS. INFO is the about-and-contact page, so the control that opens it is
+     one button: pill and label together, with a hit area that reaches 44px
+     however small the decoder draws them. */
+  .sysinfo-btn{position:relative;display:flex;flex-direction:column;align-items:center;
+    gap:calc(6px * var(--dec, 1));background:none;border:none;padding:0;margin:0;
+    cursor:pointer;font:inherit;color:inherit;}
+  .sysinfo-btn::before{content:"";position:absolute;left:50%;top:50%;
+    width:max(100%, 44px);height:max(100%, 44px);transform:translate(-50%,-50%);}
+  .sysinfo-btn:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:4px;border-radius:4px;}
+  /* The contact block's heading: the same face and size as SYSTEM INFO, so the
+     page has two titles, who and how to reach them. */
+  .info-contact-title{font-family:'Jersey 10',monospace;font-size:27px;line-height:1.1;
+    letter-spacing:.06em;font-weight:normal;margin:0;
+    text-shadow:0 0 6px oklch(0.8 0.17 205 / .4);}
+  .info-cursor{display:inline-block;visibility:hidden;animation:info-cursor 1.06s steps(1) infinite;}
+  .info-cursor[data-on]{visibility:visible;}
+  @keyframes info-cursor{50%{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.info-cursor{animation:none;}}
+  .info-contact a{text-decoration:underline;text-underline-offset:.18em;}
+  /* Email is the way in, so it reads as the primary action: the page's one
+     filled block, black on phosphor. */
+  .info-contact a.info-primary{background:oklch(0.8 0.17 205);color:#000;text-decoration:none;
+    padding:0 .3em;}
+  .info-contact a:focus-visible,.info-copy:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
+  .info-copy{font:inherit;font-size:max(.7em, 13px);letter-spacing:.08em;color:oklch(0.85 0.1 205);
+    background:none;border:none;padding:.35em .2em;margin:0;cursor:pointer;}
+  .info-copy:hover{color:oklch(0.8 0.17 205);}
+  .info-contact a:not(.info-primary):hover{text-decoration-thickness:2px;}
+  .info-contact a.info-primary:hover{background:oklch(0.88 0.15 205);}
+  /* Now that contact text can be selected, the selection is phosphor too:
+     cyan on the plain lines, inverted on the filled email block. */
+  .info-contact ::selection{background:oklch(0.8 0.17 205);color:#000;}
+  .info-contact .info-primary::selection{background:#000;color:oklch(0.8 0.17 205);}
+  .info-title:focus,.info-page:focus{outline:none;}
+  /* a minimum gap between readout pairs, for when the live counter wraps
+     under the years; wide layouts keep it on one line and need none */
+  .info-readout{row-gap:6px;}
+  .info-note{font-size:max(.66em, 14px);line-height:1.2;letter-spacing:.06em;color:oklch(0.85 0.1 205);margin-top:6px;}
+  /* phones: the contact lines are never smaller than the bio above them */
+  .info-contact{font-size:max(1em, 19px);}
+  /* Short screens (a phone on its side, a laptop at 200% zoom): the band
+     under the frame shrinks to just BACK, so the frame keeps its height. */
+  @media (max-height:520px){
+    .info-page{padding-bottom:62px;}
+    .info-back{bottom:4px;}
+    /* the readout column is narrow here, so the live counter wraps under the
+       years: a minimum gap keeps each pair clear of the next label */
+    .info-grid .info-readout{row-gap:6px;}
+  }
 </style>
 </helmet>
 <div ref="{{ rootRef }}" class="app-root" style="width:100%;display:flex;justify-content:center;align-items:flex-start;font-family:'Poppins',sans-serif;background:linear-gradient(135deg, oklch(0.73 0.012 205), oklch(0.60 0.013 205));overflow:hidden;position:relative;">
@@ -650,34 +731,34 @@
     <h2>Selected projects and clients</h2>
     <p>Folo, yes, Vimeo, Rak BeHatzbaa, Noder, WRC, PayBox, Kido, Shirat HaSticker, Aiways, Vimeo, Knesset TV, Bizzabo, Nafalta Hazak, Discount, Xealth, Od Nipagesh, bizi.</p>
     <ul>
-    <li><h3>Folo — KidsTV diary app</h3><p>Channel 01. Meet Folo - the next generation of student diaries! A video I made for the app I designed for Kidstv. Had fun designing a complete app from scratch for the first time (grueling yet rewarding!), but nothing beats animating this wee fella. ɷ◡ɷ <a href="https://vimeo.com/477155128" rel="noopener">Watch Folo on Vimeo</a></p></li>
-    <li><h3>yes — Broadcast graphic package reel</h3><p>Channel 02. An onscreen graphic package for yes, a direct broadcast satellite television provider in Israel. This brand design puts the content front and center across all of yes&#x27;s home channels and digital platforms, from TV shows to movies, with a light cinematic flair. *⁂((✪⥎✪))⁂* <a href="https://vimeo.com/688429066" rel="noopener">Watch yes on Vimeo</a></p></li>
-    <li><h3>Vimeo — ProdCon 2024 Intro</h3><p>Channel 03. An intro video for Vimeo&#x27;s 2024 product conference in Miami. It was a blast creating a product-focused animation using Vimeo&#x27;s design language, with a splash of Miami sunshine throughout. <a href="https://vimeo.com/1104693380" rel="noopener">Watch Vimeo on Vimeo</a></p></li>
-    <li><h3>Rak BeHatzbaa — Kids TV title sequence</h3><p>Channel 04. The results are in! An opening title sequence from a full graphic package made for &quot;Only by Vote&quot;, a kids TV show on Kan Educational channel about what today&#x27;s kids really think, with fun surveys &amp; polls. The package includes on-screen titles, supers, wipers, a timer and the polls themselves, integrated with Arti&#x27;s AR studio. <a href="https://vimeo.com/477198214" rel="noopener">Watch Rak BeHatzbaa on Vimeo</a></p></li>
-    <li><h3>Noder — Wedding vows film</h3><p>Channel 05. For my and my partner&#x27;s decade celebrations weddingish event, I decided to present my vows with a video, instead of reciting them with a shaky voice &amp; sweaty palms. The color scheme of the entire event was inspired by my partner&#x27;s favorite arcade game Pac-Man, and I had a blast experimenting with different animation techniques and design trends. That was the most passionate passion project I&#x27;ve had in a long time. Love you, Ba&#x27;alulu! ( ˘ ³˘)♥ <a href="https://vimeo.com/841602064" rel="noopener">Watch Noder on Vimeo</a></p></li>
-    <li><h3>WRC — 2017 Showreel</h3><p>Channel 06. A little taste of the World Rally Championship rebrand we did in Promotheus, from real-time TV graphics &amp; dynamic maps to social media integration and technical implementation. I was incharge of the motion theory, intros, bumpers, and other elements of the brand&#x27;s tv &amp; social package. <a href="https://vimeo.com/476837478" rel="noopener">Watch WRC on Vimeo</a></p></li>
-    <li><h3>PayBox — Commercials</h3><p>Channel 07. Promotional campaign for PayBox, a digital wallet and payment app, for TV and numerous social platforms. We had about 3 days per video - pretty stressful, but I&#x27;m happy with the end results. <a href="https://vimeo.com/477184602" rel="noopener">Watch PayBox on Vimeo</a></p></li>
-    <li><h3>Kido — Agency sizzle reel</h3><p>Channel 08. A sizzle video showcasing Kido&#x27;s amazing and innovative projects. I absolutely loved my short time at Kido — thoughtful, seasoned design thinking leading to beautiful projects, all created by genuinely sweet people. ⸜(｡˃ ᵕ ˂ )⸝♡ <a href="https://vimeo.com/1104142278" rel="noopener">Watch Kido on Vimeo</a></p></li>
-    <li><h3>Shirat HaSticker — TV Show Intro</h3><p>Channel 09. Opening sequence for a TV show package for &quot;The Bumper-Sticker Poetry&quot; on Kan Educational channel. A series of 10 minutes shorts, each one on the history and background of one iconic bumper-sticker. <a href="https://vimeo.com/477141864" rel="noopener">Watch Shirat HaSticker on Vimeo</a></p></li>
-    <li><h3>Aiways — ID Video</h3><p>Channel 10. A short ID for Aiways, a chinese electric car manufacturer. It was fun experimenting with reaction diffusion simulation for the first time! I can&#x27;t wait to mess around with it again. <a href="https://vimeo.com/688440815" rel="noopener">Watch Aiways on Vimeo</a></p></li>
-    <li><h3>Vimeo — 2024 Recap</h3><p>Channel 11. A kind of showreel video, recapping all the standout projects I worked on in 2024 as part of the product creative team. Endless projects across a variety of content worlds, each with its own unique design and animation challenges. <a href="https://vimeo.com/1104693622" rel="noopener">Watch Vimeo on Vimeo</a></p></li>
-    <li><h3>Knesset TV — Channel Package</h3><p>Channel 12. I got the opportunity to design and animate for The Israeli parliament channel rebrand, after promotheus took part in designing the winning bid. With the new &quot;kaf&quot;/Knesset-plenary-hall logo design and the objective of making the Knesset feel more digital and connected in mind, I&#x27;ve worked on the news broadcast package, multiple shows intros and other knick knacks. <a href="https://vimeo.com/477640753" rel="noopener">Watch Knesset TV on Vimeo</a></p></li>
-    <li><h3>Bizzabo — Feature Announcement</h3><p>Channel 13. A video introducing Bizzabo&#x27;s (an event experience OS) brand new app market. It was fun and exciting taking their latest rebrand and bringing it to life with movement and animation. <a href="https://vimeo.com/689180114" rel="noopener">Watch Bizzabo on Vimeo</a></p></li>
-    <li><h3>Nafalta Hazak — TV Show Intro</h3><p>Channel 14. An opening title sequence I made for the second season of the Israeli sitcom, &quot;Fallen Hard&quot;. The bourgeoisie life is tumbling down! <a href="https://vimeo.com/476829578" rel="noopener">Watch Nafalta Hazak on Vimeo</a></p></li>
-    <li><h3>Discount — Product Teaser Video</h3><p>Channel 15. Explainer video for Israel Bank Discount&#x27;s Open Banking platform, for promoting innovation and new financial services using API and other stuff that are beyond my understanding. <a href="https://vimeo.com/476804797" rel="noopener">Watch Discount on Vimeo</a></p></li>
-    <li><h3>Xealth — Promotional Video</h3><p>Channel 16. Promotional video for Xealth, a digital ordering and analytics platform for health vendors. <a href="https://vimeo.com/688447594" rel="noopener">Watch Xealth on Vimeo</a></p></li>
-    <li><h3>Od Nipagesh — Kan 11 Promo Kit</h3><p>Channel 17. Graphic promo kit for Kan&#x27;s TV show &quot;We&#x27;ll meet again&quot; about five secular people whose one of his/her family members have repented and are sent on a journey documenting the attempt to reconnect with that family member. Suuuper emotional. <a href="https://vimeo.com/688422750" rel="noopener">Watch Od Nipagesh on Vimeo</a></p></li>
-    <li><h3>bizi — Product Video</h3><p>Channel 18. A video for bizi, a leading fintech company offering non-bank credit solutions for small businesses, showcasing the onboarding process in their app. <a href="https://vimeo.com/1104141854" rel="noopener">Watch bizi on Vimeo</a></p></li>
+    <li><h3>Folo — KidsTV diary app</h3><p>Channel 01. Meet Folo - the next generation of student diaries! A video I made for the app I designed for Kidstv. Had fun designing a complete app from scratch for the first time (grueling yet rewarding!), but nothing beats animating this wee fella. ɷ◡ɷ <a tabindex="-1" href="https://vimeo.com/477155128" rel="noopener">Watch Folo on Vimeo</a></p></li>
+    <li><h3>yes — Broadcast graphic package reel</h3><p>Channel 02. An onscreen graphic package for yes, a direct broadcast satellite television provider in Israel. This brand design puts the content front and center across all of yes&#x27;s home channels and digital platforms, from TV shows to movies, with a light cinematic flair. *⁂((✪⥎✪))⁂* <a tabindex="-1" href="https://vimeo.com/688429066" rel="noopener">Watch yes on Vimeo</a></p></li>
+    <li><h3>Vimeo — ProdCon 2024 Intro</h3><p>Channel 03. An intro video for Vimeo&#x27;s 2024 product conference in Miami. It was a blast creating a product-focused animation using Vimeo&#x27;s design language, with a splash of Miami sunshine throughout. <a tabindex="-1" href="https://vimeo.com/1104693380" rel="noopener">Watch Vimeo on Vimeo</a></p></li>
+    <li><h3>Rak BeHatzbaa — Kids TV title sequence</h3><p>Channel 04. The results are in! An opening title sequence from a full graphic package made for &quot;Only by Vote&quot;, a kids TV show on Kan Educational channel about what today&#x27;s kids really think, with fun surveys &amp; polls. The package includes on-screen titles, supers, wipers, a timer and the polls themselves, integrated with Arti&#x27;s AR studio. <a tabindex="-1" href="https://vimeo.com/477198214" rel="noopener">Watch Rak BeHatzbaa on Vimeo</a></p></li>
+    <li><h3>Noder — Wedding vows film</h3><p>Channel 05. For my and my partner&#x27;s decade celebrations weddingish event, I decided to present my vows with a video, instead of reciting them with a shaky voice &amp; sweaty palms. The color scheme of the entire event was inspired by my partner&#x27;s favorite arcade game Pac-Man, and I had a blast experimenting with different animation techniques and design trends. That was the most passionate passion project I&#x27;ve had in a long time. Love you, Ba&#x27;alulu! ( ˘ ³˘)♥ <a tabindex="-1" href="https://vimeo.com/841602064" rel="noopener">Watch Noder on Vimeo</a></p></li>
+    <li><h3>WRC — 2017 Showreel</h3><p>Channel 06. A little taste of the World Rally Championship rebrand we did in Promotheus, from real-time TV graphics &amp; dynamic maps to social media integration and technical implementation. I was incharge of the motion theory, intros, bumpers, and other elements of the brand&#x27;s tv &amp; social package. <a tabindex="-1" href="https://vimeo.com/476837478" rel="noopener">Watch WRC on Vimeo</a></p></li>
+    <li><h3>PayBox — Commercials</h3><p>Channel 07. Promotional campaign for PayBox, a digital wallet and payment app, for TV and numerous social platforms. We had about 3 days per video - pretty stressful, but I&#x27;m happy with the end results. <a tabindex="-1" href="https://vimeo.com/477184602" rel="noopener">Watch PayBox on Vimeo</a></p></li>
+    <li><h3>Kido — Agency sizzle reel</h3><p>Channel 08. A sizzle video showcasing Kido&#x27;s amazing and innovative projects. I absolutely loved my short time at Kido — thoughtful, seasoned design thinking leading to beautiful projects, all created by genuinely sweet people. ⸜(｡˃ ᵕ ˂ )⸝♡ <a tabindex="-1" href="https://vimeo.com/1104142278" rel="noopener">Watch Kido on Vimeo</a></p></li>
+    <li><h3>Shirat HaSticker — TV Show Intro</h3><p>Channel 09. Opening sequence for a TV show package for &quot;The Bumper-Sticker Poetry&quot; on Kan Educational channel. A series of 10 minutes shorts, each one on the history and background of one iconic bumper-sticker. <a tabindex="-1" href="https://vimeo.com/477141864" rel="noopener">Watch Shirat HaSticker on Vimeo</a></p></li>
+    <li><h3>Aiways — ID Video</h3><p>Channel 10. A short ID for Aiways, a chinese electric car manufacturer. It was fun experimenting with reaction diffusion simulation for the first time! I can&#x27;t wait to mess around with it again. <a tabindex="-1" href="https://vimeo.com/688440815" rel="noopener">Watch Aiways on Vimeo</a></p></li>
+    <li><h3>Vimeo — 2024 Recap</h3><p>Channel 11. A kind of showreel video, recapping all the standout projects I worked on in 2024 as part of the product creative team. Endless projects across a variety of content worlds, each with its own unique design and animation challenges. <a tabindex="-1" href="https://vimeo.com/1104693622" rel="noopener">Watch Vimeo on Vimeo</a></p></li>
+    <li><h3>Knesset TV — Channel Package</h3><p>Channel 12. I got the opportunity to design and animate for The Israeli parliament channel rebrand, after promotheus took part in designing the winning bid. With the new &quot;kaf&quot;/Knesset-plenary-hall logo design and the objective of making the Knesset feel more digital and connected in mind, I&#x27;ve worked on the news broadcast package, multiple shows intros and other knick knacks. <a tabindex="-1" href="https://vimeo.com/477640753" rel="noopener">Watch Knesset TV on Vimeo</a></p></li>
+    <li><h3>Bizzabo — Feature Announcement</h3><p>Channel 13. A video introducing Bizzabo&#x27;s (an event experience OS) brand new app market. It was fun and exciting taking their latest rebrand and bringing it to life with movement and animation. <a tabindex="-1" href="https://vimeo.com/689180114" rel="noopener">Watch Bizzabo on Vimeo</a></p></li>
+    <li><h3>Nafalta Hazak — TV Show Intro</h3><p>Channel 14. An opening title sequence I made for the second season of the Israeli sitcom, &quot;Fallen Hard&quot;. The bourgeoisie life is tumbling down! <a tabindex="-1" href="https://vimeo.com/476829578" rel="noopener">Watch Nafalta Hazak on Vimeo</a></p></li>
+    <li><h3>Discount — Product Teaser Video</h3><p>Channel 15. Explainer video for Israel Bank Discount&#x27;s Open Banking platform, for promoting innovation and new financial services using API and other stuff that are beyond my understanding. <a tabindex="-1" href="https://vimeo.com/476804797" rel="noopener">Watch Discount on Vimeo</a></p></li>
+    <li><h3>Xealth — Promotional Video</h3><p>Channel 16. Promotional video for Xealth, a digital ordering and analytics platform for health vendors. <a tabindex="-1" href="https://vimeo.com/688447594" rel="noopener">Watch Xealth on Vimeo</a></p></li>
+    <li><h3>Od Nipagesh — Kan 11 Promo Kit</h3><p>Channel 17. Graphic promo kit for Kan&#x27;s TV show &quot;We&#x27;ll meet again&quot; about five secular people whose one of his/her family members have repented and are sent on a journey documenting the attempt to reconnect with that family member. Suuuper emotional. <a tabindex="-1" href="https://vimeo.com/688422750" rel="noopener">Watch Od Nipagesh on Vimeo</a></p></li>
+    <li><h3>bizi — Product Video</h3><p>Channel 18. A video for bizi, a leading fintech company offering non-bank credit solutions for small businesses, showcasing the onboarding process in their app. <a tabindex="-1" href="https://vimeo.com/1104141854" rel="noopener">Watch bizi on Vimeo</a></p></li>
     </ul>
     <h2>Elsewhere</h2>
     <ul>
-      <li><a href="https://vimeo.com/noina" rel="me noopener">vimeo.com/noina</a></li>
-      <li><a href="https://www.linkedin.com/in/noi-navve/" rel="me noopener">linkedin.com/in/noi-navve</a></li>
-      <li><a href="https://www.instagram.com/noi.navve/" rel="me noopener">instagram.com/noi.navve</a></li>
-      <li><a href="https://www.youtube.com/@NoiNavve" rel="me noopener">youtube.com/@NoiNavve</a></li>
-      <li><a href="https://www.behance.net/noina" rel="me noopener">behance.net/noina</a></li>
-      <li><a href="https://dribbble.com/NoiNa" rel="me noopener">dribbble.com/NoiNa</a></li>
-      <li><a href="https://www.pinterest.com/noinavve/" rel="me noopener">pinterest.com/noinavve</a></li>
+      <li><a tabindex="-1" href="https://vimeo.com/noina" rel="me noopener">vimeo.com/noina</a></li>
+      <li><a tabindex="-1" href="https://www.linkedin.com/in/noi-navve/" rel="me noopener">linkedin.com/in/noi-navve</a></li>
+      <li><a tabindex="-1" href="https://www.instagram.com/noi.navve/" rel="me noopener">instagram.com/noi.navve</a></li>
+      <li><a tabindex="-1" href="https://www.youtube.com/@NoiNavve" rel="me noopener">youtube.com/@NoiNavve</a></li>
+      <li><a tabindex="-1" href="https://www.behance.net/noina" rel="me noopener">behance.net/noina</a></li>
+      <li><a tabindex="-1" href="https://dribbble.com/NoiNa" rel="me noopener">dribbble.com/NoiNa</a></li>
+      <li><a tabindex="-1" href="https://www.pinterest.com/noinavve/" rel="me noopener">pinterest.com/noinavve</a></li>
     </ul>
   </div>
   <div style="position:absolute;left:0;right:0;bottom:0;top:0;overflow:hidden;pointer-events:none;z-index:0;perspective:900px;perspective-origin:50% 0%;">
@@ -840,19 +921,26 @@
         </sc-if>
 
         <sc-if value="{{ infoOpen }}" hint-placeholder-val="{{ false }}">
-          <div class="info-page">
+          <div class="info-page" role="dialog" aria-label="About Noi Navve and contact" tabindex="-1">
             <div class="info-frame">
               <div style="position:absolute;top:6px;bottom:6px;right:5px;width:5px;background:oklch(0.8 0.17 205 / .15);z-index:2;"></div>
-              <div ref="{{ infoScrollThumbRef }}" style="position:absolute;top:6px;right:5px;width:5px;height:40px;background:oklch(0.8 0.17 205);box-shadow:0 0 6px oklch(0.8 0.17 205 / .5);z-index:2;"></div>
+              <div ref="{{ infoScrollThumbRef }}" style="position:absolute;top:6px;right:5px;width:5px;height:40px;background:oklch(0.8 0.17 205 / .55);z-index:2;pointer-events:none;"></div>
               <div ref="{{ infoScrollRef }}" onscroll="{{ onInfoScroll }}" data-no-scrollbar="true" style="position:absolute;inset:0;overflow-y:scroll;overflow-x:hidden;touch-action:none;overscroll-behavior:contain;scrollbar-width:none;padding:16px 26px 16px 16px;font-size:clamp(16px,1.5vw + 11px,23px);line-height:1.55;letter-spacing:.03em;-webkit-overflow-scrolling:touch;">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <div style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
-                <div data-type-line="true" style="font-family:'Jersey 10',monospace;font-size:27px;text-align:center;letter-spacing:.1em;text-shadow:0 0 6px oklch(0.8 0.17 205 / .4);white-space:nowrap;">SYSTEM INFO</div>
-                <div style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
+                <div aria-hidden="true" style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
+                <h2 id="sysinfo-title" class="info-title" tabindex="-1" data-type-line="true" style="margin:0;font-weight:normal;font-family:'Jersey 10',monospace;font-size:27px;line-height:inherit;text-align:center;letter-spacing:.1em;text-shadow:0 0 6px oklch(0.8 0.17 205 / .4);white-space:nowrap;">SYSTEM INFO</h2>
+                <div aria-hidden="true" style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
               </div>
 
+              <!-- One column on phones and small tablets. From 1024px the page splits in two: who
+                   (portrait, readout, bio) on the left, how to reach them
+                   (contact, clients) on the right, so the width works and the
+                   bio keeps a readable measure. DOM order is unchanged, so the
+                   typewriter and the Tab order still run left column first. -->
+              <div class="info-grid">
+              <div class="info-col-a">
               <div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:16px;">
-                <div ref="{{ photoBoxRef }}" onclick="{{ onPortraitTap }}" title="Tap me" style="flex-shrink:0;position:relative;width:152px;height:213px;opacity:0;border:2px dashed oklch(0.8 0.17 205);cursor:pointer;">
+                <div ref="{{ photoBoxRef }}" onclick="{{ onPortraitTap }}" class="info-portrait" data-portrait="true" role="button" tabindex="0" aria-label="Noi Navve. Play portrait animation" title="Tap me" style="flex-shrink:0;position:relative;width:152px;height:213px;opacity:0;border:2px dashed oklch(0.8 0.17 205);cursor:pointer;">
                   <div style="position:absolute;inset:6px;">
                     <image-slot id="profile-photo" shape="rect" style="width:100%;height:100%;visibility:hidden;pointer-events:none;" placeholder="Photo" src="./assets/portrait-1.png"></image-slot>
                     <canvas ref="{{ pixelRevealRef }}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
@@ -876,33 +964,33 @@
                      that used to carry the eye across are no longer needed.
                      Each half is its own typed line, which keeps the terminal
                      cadence: the label types, then its answer. -->
-                <div style="text-align:left;letter-spacing:-.02em;margin-top:calc(8px + .09em);height:calc(197px - .16em);display:flex;flex-direction:column;justify-content:space-between;">
+                <div class="info-readout" style="text-align:left;letter-spacing:-.02em;margin-top:calc(8px + .09em);min-height:calc(197px - .16em);display:flex;flex-direction:column;justify-content:space-between;">
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">OPERATOR</div>
+                    <div data-type-line="true" style="font-size:max(.7em, 14px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">OPERATOR</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">NOI NAVVE</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">ROLE</div>
+                    <div data-type-line="true" style="font-size:max(.7em, 14px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">ROLE</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">MOTION DESIGNER</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">UPTIME</div>
-                    <!-- The only long value in the block, and the photograph
-                         beside it is a fixed 152px, so on a narrow phone this
-                         is the one line with nowhere to go. It shrinks to the
-                         width actually left over — 100vw less the photo, the
-                         gap and the page's margins — and stops shrinking as
-                         soon as it fits at full size, which is everywhere above
-                         about 500px. Clipping the readout would be worse. -->
-                    <div data-type-line="true" style="font-size:min(1.06em, calc((100vw - 225px) / 11.5));line-height:1;white-space:nowrap;">{{ uptime }}</div>
+                    <div data-type-line="true" style="font-size:max(.7em, 14px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">UPTIME</div>
+                    <!-- What a hirer wants from this pair is the years, so they
+                         lead; the live counter (the joke) trails on the same
+                         line at label size. Where the line is too short for
+                         both, the counter wraps under it. -->
+                    <div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em;row-gap:5px;">
+                      <div data-type-line="true" style="font-size:1.06em;line-height:1;white-space:nowrap;">{{ uptimeYears }}</div>
+                      <div data-type-line="true" aria-hidden="true" style="font-size:max(.66em, 14px);line-height:1;letter-spacing:.06em;color:oklch(0.85 0.1 205);white-space:nowrap;">{{ uptime }}</div>
+                    </div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">SIGNAL SOURCE</div>
+                    <div data-type-line="true" style="font-size:max(.7em, 14px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">SIGNAL SOURCE</div>
                     <div data-type-line="true" style="font-size:1.06em;line-height:1;">GIV'ATAYIM, IL</div>
                   </div>
                   <div>
-                    <div data-type-line="true" style="font-size:.6em;line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">STATUS</div>
-                    <div data-type-line="true" style="font-size:1.06em;line-height:1;">OPEN TO WORK</div>
+                    <div data-type-line="true" style="font-size:max(.7em, 14px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">STATUS</div>
+                    <div data-type-line="true" style="font-size:1.06em;line-height:1;">OPEN FOR FREELANCE</div>
                   </div>
                 </div>
               </div>
@@ -910,9 +998,33 @@
                 <div style="position:absolute;top:-10px;left:34px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid oklch(0.8 0.17 205);"></div>
                 <div style="position:absolute;top:-6px;left:36px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #020402;"></div>
                 <div style="border:2px solid oklch(0.8 0.17 205);border-radius:4px;padding:8px 10px;background:#020402;">
-                  <div data-type-line="true" data-fast="true" data-kaomoji="true" style="color:oklch(0.85 0.1 205);font-size:19px;line-height:1.2;">Experienced in building motion design systems, crafting creative concepts, and bringing brands to life through design and animation. Aims for playful, purposeful, polished motion — nudges keyframes into the night to get it just right! o(^^o)</div>
+                  <div data-type-line="true" data-fast="true" data-kaomoji="true" style="color:oklch(0.85 0.1 205);font-size:19px;line-height:1.4;">Builds channel packages and on-air branding for broadcasters like yes and Knesset TV, plus motion design systems for brands. Aims for playful, purposeful, polished motion — nudges keyframes into the night to get it just right! o(^^o)</div>
                 </div>
               </div>
+              </div>
+              <div class="info-col-b">
+              <!-- Contact comes straight after who and what, above the clients
+                   box, so on a laptop it is on screen without scrolling. Email
+                   leads as the page's one filled block; the address and the
+                   number can be copied for when mailto has no mail app behind
+                   it. Vimeo is the archive, not a way to reach anyone, so it
+                   sits apart at the end. -->
+              <div class="info-contact" style="margin:0 0 28px;">
+                <div style="display:flex;align-items:baseline;">
+                  <h2 class="info-contact-title" data-type-line="true" data-cursor="true" aria-label="Transmit a message">&gt; TRANSMIT A MESSAGE</h2>
+                  <span class="info-contact-title info-cursor" aria-hidden="true">_</span>
+                </div>
+                <div class="info-note" data-type-line="true">TRANSMISSION DELAY: 2–3 DAYS · TLV TIME</div>
+                <div class="info-line" data-type-line="true" style="margin-top:8px;"><span aria-hidden="true">&gt;</span> <a class="info-primary" href="mailto:noi.navve@gmail.com" target="_blank" rel="noopener">EMAIL — noi.navve@gmail.com</a><button type="button" class="info-copy" onclick="{{ onCopyEmail }}" aria-label="Copy email address">{{ emailCopyLabel }}</button></div>
+                <div class="info-line" data-type-line="true"><span aria-hidden="true">&gt;</span> <a href="https://wa.me/972525592525" target="_blank" rel="noopener">WHATSAPP — +972 52-559-2525</a><button type="button" class="info-copy" onclick="{{ onCopyPhone }}" aria-label="Copy phone number">{{ phoneCopyLabel }}</button></div>
+                <div class="info-line" data-type-line="true"><span aria-hidden="true">&gt;</span> <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" rel="noopener">LINKEDIN</a></div>
+                <div class="info-line" data-type-line="true"><span aria-hidden="true">&gt;</span> <a href="https://www.instagram.com/noi.navve/" target="_blank" rel="noopener">INSTAGRAM</a></div>
+                <div class="info-line" data-type-line="true" style="margin-top:10px;color:oklch(0.85 0.1 205);"><span aria-hidden="true">&gt;</span> FULL ARCHIVE — <a href="https://vimeo.com/noina" target="_blank" rel="noopener">VIMEO</a></div>
+                <span role="status" style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">{{ copyStatus }}</span>
+              </div>
+              </div>
+              </div>
+              <!-- CLIENTS spans the full width under both columns. -->
               <div ref="{{ clientsBoxRef }}" style="opacity:0;">
               <div style="border:1px solid oklch(0.8 0.17 205);border-radius:0;padding:3px 10px;background:#020402;display:flex;align-items:center;gap:10px;">
                 <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
@@ -927,18 +1039,13 @@
                   <div style="height:1px;background:oklch(0.8 0.17 205);box-shadow:0 0 6px oklch(0.8 0.17 205 / .6);"></div>
                 </div>
               </div>
-              <div ref="{{ clientsSquareRef }}" style="border:1px solid oklch(0.8 0.17 205);border-top:none;border-radius:0;aspect-ratio:1/1;max-height:min(46vh,340px);width:100%;background:#020402;margin-bottom:24px;position:relative;overflow:hidden;">
-                <div ref="{{ dvdBallRef }}" style="position:absolute;top:0;left:0;width:106px;height:106px;">
+              <div ref="{{ clientsSquareRef }}" style="border:1px solid oklch(0.8 0.17 205);border-top:none;border-radius:0;aspect-ratio:1/1;max-height:min(36vh,230px);width:100%;background:#020402;margin-bottom:0;position:relative;overflow:hidden;">
+                <span style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">Clients include yes, Knesset TV, Vimeo, PayBox and 33 more.</span>
+                <div ref="{{ dvdBallRef }}" aria-hidden="true" style="position:absolute;top:0;left:0;width:106px;height:106px;">
                   <div ref="{{ coinInnerRef }}" onclick="{{ onCoinClick }}" style="width:100%;height:100%;color:oklch(0.8 0.17 205);cursor:pointer;"></div>
                 </div>
               </div>
               </div>
-              <div data-type-line="true" style="margin:8px 0 4px;">CONTACT:</div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://vimeo.com/noina" target="_blank" style="text-decoration:underline;">VIMEO</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://www.linkedin.com/in/noi-navve/" target="_blank" style="text-decoration:underline;">LINKEDIN</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://www.instagram.com/noi.navve/" target="_blank" style="text-decoration:underline;">INSTAGRAM</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="mailto:noi.navve@gmail.com" style="text-decoration:underline;">EMAIL — noi.navve@gmail.com</a></div>
-              <div data-type-line="true" style="margin-top:9px;">&gt; <a href="https://wa.me/972525592525" target="_blank" style="text-decoration:underline;">TEL — 052-559-2525</a></div>
               </div>
             </div>
           </div>
@@ -956,10 +1063,10 @@
       <video ref="{{ transitionVideoRef }}" src="./assets/static-noise-transition.mp4" playsinline preload="auto" onEnded="{{ onTransitionEnded }}" style="position:fixed;inset:0;width:100vw;height:100dvh;object-fit:cover;z-index:999;background:#000;opacity:{{ infoTransitioning }};pointer-events:none;"></video>
 
       <sc-if value="{{ infoOpen }}" hint-placeholder-val="{{ false }}">
-        <div class="info-back">
-          <button onclick="{{ onCloseInfo }}" aria-label="Back"></button>
-          <div onclick="{{ onCloseInfo }}">BACK</div>
-        </div>
+        <button type="button" class="info-back" onclick="{{ onCloseInfo }}">
+          <span class="info-back-pill" aria-hidden="true"></span>
+          <span class="info-back-label">BACK</span>
+        </button>
       </sc-if>
 
       <sc-if value="{{ !infoOpen }}" hint-placeholder-val="{{ true }}">
@@ -988,8 +1095,10 @@
         </div>
         <div style="display:flex;align-items:center;justify-content:center;align-self:stretch;margin-right:calc(14px * var(--dec, 1));">
           <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(6px * var(--dec, 1));">
-            <button onclick="{{ onToggleInfo }}" style="width:calc(32px * var(--dec, 1));height:calc(8px * var(--dec, 1));border-radius:9999px;background:oklch(0.40 0.09 205);border:none;padding:0;cursor:pointer;animation:sysinfo-blink 3s ease-in-out infinite;"></button>
-            <div data-sysinfo onclick="{{ onToggleInfo }}" style="font-family:'VT323',monospace;font-size:calc(9px * var(--dec, 1));color:var(--btn-label);letter-spacing:.04em;text-align:center;padding-right:.1em;margin-left:calc(2px * var(--dec, 1));cursor:pointer;">SYS. INFO</div>
+            <button type="button" class="sysinfo-btn" data-sysinfo onclick="{{ onToggleInfo }}" aria-label="SYS. INFO: about and contact" title="About &amp; contact">
+              <span aria-hidden="true" style="display:block;width:calc(32px * var(--dec, 1));height:calc(8px * var(--dec, 1));border-radius:9999px;background:oklch(0.40 0.09 205);animation:sysinfo-blink 3s ease-in-out infinite;"></span>
+              <span aria-hidden="true" style="display:block;font-family:'VT323',monospace;font-size:calc(10.5px * var(--dec, 1));line-height:.95;color:var(--btn-label);letter-spacing:.04em;text-align:center;padding-right:.1em;margin-left:calc(2px * var(--dec, 1));white-space:nowrap;">SYS. INFO /<br>CONTACT</span>
+            </button>
           </div>
         </div>
         </div>
@@ -1368,7 +1477,7 @@ class Component extends DCLogic {
   ];
   tagQueue = [];
 
-  state = { index: 0, transitioning: false, muted: true, infoOpen: false, descOpen: false, descRendered: false, remoteOpen: false, dragging: false, remoteHeight: 300, videoReady: false, glitching: false, glowSource: 'PALETTE (fallback)', cmsSource: 'checking\u2026', fxOn: true, fps: 0, boxOn: false, boxKey: null, boxPage: 0, boxTyped: false, boxStaticOn: 0 };
+  state = { index: 0, transitioning: false, muted: true, infoOpen: false, descOpen: false, descRendered: false, remoteOpen: false, dragging: false, remoteHeight: 300, videoReady: false, glitching: false, glowSource: 'PALETTE (fallback)', cmsSource: 'checking\u2026', fxOn: true, fps: 0, boxOn: false, boxKey: null, boxPage: 0, boxTyped: false, boxStaticOn: 0, copied: null };
 
   constructor(props) {
     super(props);
@@ -1587,6 +1696,13 @@ class Component extends DCLogic {
   /** Open a script, unless it has been seen or something has ruled it out. */
   openBox(key) {
     if (this.state.boxOn || this._boxSeen[key]) return;
+    // never over SYS. INFO (a #sysinfo visitor arrives there first): hold
+    // the script until they are back at the set
+    if (this.state.infoOpen || this.state.infoTransitioning) {
+      clearTimeout(this._boxDeferT);
+      this._boxDeferT = setTimeout(() => this.openBox(key), 1000);
+      return;
+    }
     // Away from the tab: hold it, and open the moment they come back.
     if (document.hidden) { this.whenVisible(() => this.openBox(key)); return; }
     if (key === 'knock' && this._knocked) return;      // they already found it
@@ -1739,6 +1855,9 @@ class Component extends DCLogic {
     this.runBoxStatic();
     this._boxT = setTimeout(() => {
       this.setState({ boxOn: false, boxKey: null, boxStaticOn: 0 });
+      // On a short screen the raised remote covers the decoder, SYS. INFO
+      // included, so once the welcome has shown it off it goes back down.
+      if (closing === 'intro' && window.innerHeight < 520 && this.remoteOpenTarget()) this.animateRemoteTo(false);
       // The knock tip waits its turn behind the welcome.
       if (closing === 'intro' && !this._boxSeen.knock) {
         clearTimeout(this._pingWaitT);
@@ -1925,7 +2044,15 @@ class Component extends DCLogic {
 
   TYPE_SPEED_MS = 8; // ms per character — ask to adjust if too fast/slow
   LINE_PAUSE_MS = 55; // pause between lines
-  photoBoxRef = (el) => { this.photoBoxEl = el; };
+  TRACK_B_DELAY_MS = 320; // two columns: how far contact starts behind the readout
+  photoBoxRef = (el) => {
+    this.photoBoxEl = el;
+    // <image-slot> is only the photo's source; the box itself is the control.
+    // Inert keeps its shadow contents out of the Tab order (it used to take
+    // two unnamed stops) without editing the generated component.
+    const slot = el && el.querySelector('image-slot');
+    if (slot) slot.setAttribute('inert', '');
+  };
   // fixed size (matches the photo box's inner inset: 114-2*6 / 160-2*6) — hardcoded rather
   // than measured via getBoundingClientRect, which can race with layout and return 0x0.
   PIXEL_REVEAL_W = 140;
@@ -1993,6 +2120,12 @@ class Component extends DCLogic {
   }
   _runPixelReveal(el) {
     const myGen = ++this._pixelRevealGen;
+    if (this.reducedMotion()) {
+      el.style.display = 'none';
+      const slot = el.parentElement.querySelector('image-slot');
+      if (slot) slot.style.visibility = 'visible';
+      return;
+    }
     const cell = 16, durationMs = 850, delayMs = 250;
     const cols = Math.ceil(el.width / cell), rows = Math.ceil(el.height / cell);
     const cells = [];
@@ -2053,6 +2186,9 @@ class Component extends DCLogic {
     if (!v) return;
     const hide = () => { v.style.opacity = '0'; try { v.pause(); v.currentTime = 0; } catch (e) {} };
     try { v.currentTime = 0; } catch (e) {}
+    // the clip has a voice; it speaks only if the set had sound on before the
+    // page opened (SYS. INFO mutes the TV and remembers how it was)
+    v.muted = this._mutedBeforeInfo !== false;
     v.onended = hide;
     v.onerror = hide;
     v.style.opacity = '1';
@@ -2062,7 +2198,11 @@ class Component extends DCLogic {
 
   logBoxRef = (el) => { this.logBoxEl = el; };
   clientsBoxRef = (el) => { this.clientsBoxEl = el; };
-  dvdState = { x: 20, y: 30, vx: 140, vy: 110 }; // px/sec
+  // px/sec. The box is a 240px-tall strip now (it was 340), so the coin meets
+  // the top and bottom walls more often and each wall swaps the logo. These
+  // speeds keep a logo on screen about 1.4s on a laptop and under 1s on a
+  // phone: long enough to read, quick enough to see several per visit.
+  dvdState = { x: 20, y: 30, vx: 150, vy: 85 };
   coins = [];
   coinIdx = 0;
   loadCoins() {
@@ -2143,10 +2283,14 @@ class Component extends DCLogic {
     this._dvdRaf = requestAnimationFrame(step);
   }
   componentWillUnmount() {
+    this.setInfoInert(false);
+    clearTimeout(this._copyT);
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) =>
       document.removeEventListener(n, this.onGesture));
     cancelAnimationFrame(this._tvRaf);
     window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('popstate', this.onInfoPopState);
+    clearTimeout(this._deepLinkT);
     clearInterval(this._kaomojiInt);
     clearInterval(this._cmsPoll);
     clearInterval(this._uptimeInt);
@@ -2257,8 +2401,12 @@ class Component extends DCLogic {
       this._infoScrollRo.observe(el);
     }
     this.updateInfoScrollThumb();
-    if (el && !this._infoInited) { this._infoInited = true; this.prepareTypewriter(el); }
-    if (!el) this._infoInited = false;
+    if (el && !this._infoInited) {
+      this._infoInited = true;
+      ['pointerdown', 'wheel', 'touchstart'].forEach((n) => el.addEventListener(n, this.skipTypewriter, { passive: true }));
+      this.prepareTypewriter(el);
+    }
+    if (!el) { this._infoInited = false; this._typeGen = (this._typeGen || 0) + 1; }
   };
 
   KAOMOJI = ['o(^^o)', '(o^^)o'];
@@ -2321,52 +2469,285 @@ class Component extends DCLogic {
     }, 1000);
   }
 
+  /** Copy an address or number for a visitor whose mailto opens nothing.
+      The clipboard API needs a secure context; everywhere else the old
+      textarea-and-execCommand route still works. Focus goes back to the button
+      either way, so a keyboard user stays where they were. */
+  copyText(text, key, e) {
+    const btn = e && e.currentTarget;
+    const done = (ok) => {
+      // a failed copy leaves the address selected, so Ctrl/Cmd+C finishes it
+      if (!ok && btn) {
+        const link = btn.parentElement && btn.parentElement.querySelector('a');
+        try {
+          const r = document.createRange(); r.selectNodeContents(link);
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        } catch (err) {}
+      }
+      clearTimeout(this._copyT);
+      this.setState({ copied: ok ? key : 'fail:' + key });
+      this._copyT = setTimeout(() => this.setState({ copied: null }), 2200);
+    };
+    const fallback = () => {
+      let ok = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (err) { ok = false; }
+      if (btn && btn.focus) btn.focus({ preventScroll: true });
+      done(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => done(true), fallback);
+    } else fallback();
+  }
+
+  copyLabel(key) {
+    const c = this.state.copied;
+    if (c === key) return '[COPIED]';
+    if (c === 'fail:' + key) return '[SELECTED: CTRL+C]';
+    return '[COPY]';
+  }
+
+  /** SYS. INFO behaves as a dialog for the keyboard and screen readers.
+      Everything outside the page and its BACK control is made inert while it
+      is open: every sibling along the path from either one up to <body>. That
+      takes the television, the decoder and the hidden SEO links out of the Tab
+      order without touching their markup. Focus moves to the page's title on
+      open and returns to the SYS. INFO button on close. */
+  setInfoInert(on) {
+    (this._inerted || []).forEach((n) => n.removeAttribute('inert'));
+    this._inerted = [];
+    if (!on) return;
+    const keep = [document.querySelector('.info-page'), document.querySelector('.info-back')].filter(Boolean);
+    if (!keep.length) return;
+    const path = new Set();
+    keep.forEach((n) => { for (let x = n; x && x !== document.body; x = x.parentElement) path.add(x); });
+    path.forEach((n) => {
+      const parent = n.parentElement;
+      if (!parent) return;
+      Array.from(parent.children).forEach((sib) => {
+        if (path.has(sib) || sib.hasAttribute('inert') || /^(SCRIPT|STYLE|LINK|META)$/.test(sib.tagName)) return;
+        sib.setAttribute('inert', '');
+        this._inerted.push(sib);
+      });
+    });
+  }
+
+  /** SYS. INFO has its own address, #sysinfo, without becoming a page load:
+      the hash is pushed with history.pushState once the static switch has
+      run, so nothing reloads and the transition is exactly the button's.
+      Closing from the page steps back through that entry, and the popstate
+      it fires runs the same static switch back to the TV, so BACK, Escape
+      and the phone's own Back gesture all end in the same place. */
+  openInfo() {
+    if (this.state.infoOpen || this.state.infoTransitioning) return;
+    this.startInfoTransition(true);
+  }
+  closeInfo() {
+    if (!this.state.infoOpen || this.state.infoTransitioning) return;
+    if (history.state && history.state.sysinfo && location.hash === '#sysinfo') { history.back(); return; }
+    if (location.hash === '#sysinfo') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    }
+    this.startInfoTransition(false);
+  }
+  onInfoPopState = () => {
+    const want = location.hash === '#sysinfo';
+    if (this.state.infoTransitioning || want === !!this.state.infoOpen) return;
+    this.startInfoTransition(want);
+  };
+
+  /** Tab stays inside the page: past BACK it comes round to the first
+      control, and Shift+Tab from the first goes to BACK. */
+  wrapInfoFocus(e) {
+    const page = document.querySelector('.info-page');
+    const back = document.querySelector('.info-back');
+    if (!page || !back) return;
+    const items = Array.from(page.querySelectorAll('a[href], button, [tabindex="0"]'))
+      .filter((x) => getComputedStyle(x).visibility === 'visible');
+    const first = items[0];
+    const a = document.activeElement;
+    if (!e.shiftKey && a === back && first) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && (a === first || a === page)) { e.preventDefault(); back.focus(); }
+  }
+
+  /** Waits for the page (or the television) to be in the DOM after the
+      switch, then fences it off and moves focus. A few frames at most. */
+  syncInfoFocus(open, tries = 0) {
+    requestAnimationFrame(() => {
+      const target = open ? document.querySelector('.info-page') : document.querySelector('[data-sysinfo]');
+      if (open && !target && tries < 30) { this.syncInfoFocus(open, tries + 1); return; }
+      this.setInfoInert(open);
+      if (target) target.focus({ preventScroll: true });
+    });
+  }
+
+  /** Sets every typed line to empty and starts the terminal.
+
+      Plain lines keep their text in data-full and are retyped through
+      textContent. Lines that hold links or buttons (the contact block) can't
+      be: rewriting textContent would delete the elements. Those are typed text
+      node by text node instead, and each link or button stays hidden until its
+      own first character arrives, so nothing invisible can be tabbed to or
+      clicked while it types. */
   prepareTypewriter(el) {
     const lines = Array.from(el.querySelectorAll('[data-type-line]'));
     if (!lines.length) { requestAnimationFrame(() => this.prepareTypewriter(el)); return; }
     if (this.photoBoxEl) this.photoBoxEl.style.opacity = '0';
     if (this.logBoxEl) this.logBoxEl.style.opacity = '0';
     if (this.clientsBoxEl) this.clientsBoxEl.style.opacity = '0';
-    lines.forEach(l => {
-      l.dataset.full = l.textContent;
-      if (l.querySelector('a')) { l.style.opacity = '0'; l.style.transition = 'opacity 150ms'; }
-      else { l.textContent = ''; }
+    lines.forEach((l) => {
+      if (l.querySelector('a, button')) {
+        const walker = document.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const show = [];
+          for (let x = n.parentElement; x && x !== l; x = x.parentElement) {
+            if (x.tagName === 'A' || x.tagName === 'BUTTON') show.push(x);
+          }
+          parts.push({ node: n, full: n.nodeValue, show });
+        }
+        l._typeParts = parts;
+        l.querySelectorAll('a, button').forEach((x) => { x.style.visibility = 'hidden'; });
+        parts.forEach((p) => { p.node.nodeValue = ''; });
+      } else {
+        // readout lines keep their height while empty, so the rows don't
+        // spread apart and then close up as the values arrive
+        if (l.closest('.info-readout')) l.style.minHeight = l.offsetHeight + 'px';
+        l.dataset.full = l.textContent;
+        l.textContent = '';
+      }
     });
-    this.startTypewriter(lines);
+    this._typeLines = lines;
+    this._typeRoot = el;
+    if (this.reducedMotion()) this.skipTypewriter();
+    else this.startTypewriter(lines);
     this.startKaomoji(el);
   }
 
-  startTypewriter(lines) {
-    clearTimeout(this._typeT);
-    let i = 0;
-    this._typeDone = false;
-    const next = () => {
-      if (i >= lines.length) { this._typeDone = true; return; }
-      if (i === 4 && this.logBoxEl) this.logBoxEl.style.opacity = '1'; // log box appears as its text starts
-      const line = lines[i];
-      if (line.querySelector('a')) {
-        requestAnimationFrame(() => { line.style.opacity = '1'; });
-        i++;
-        this._typeT = setTimeout(next, this.LINE_PAUSE_MS);
-        return;
-      }
-      const full = line.dataset.full;
-      const speed = line.dataset.fast ? this.TYPE_SPEED_MS / 2 : this.TYPE_SPEED_MS;
-      let c = 0;
-      const type = () => {
+  reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /** Print the whole terminal at once: for reduced motion, and for anyone who
+      presses a key, taps or scrolls while it is still typing. Same end state
+      as the typewriter reaching its last line. */
+  skipTypewriter = () => {
+    const lines = this._typeLines;
+    if (this._typeDone || !lines) return;
+    this._typeGen = (this._typeGen || 0) + 1;   // stops every running track
+    lines.forEach((line) => {
+      if (line._typeParts) {
+        line._typeParts.forEach((p) => { p.node.nodeValue = p.full; p.show.forEach((x) => { x.style.visibility = ''; }); });
+      } else if (line.dataset.full != null) line.textContent = line.dataset.full;
+      this.onLineTyped(line);
+    });
+    [this.photoBoxEl, this.logBoxEl, this.clientsBoxEl].forEach((n) => { if (n) n.style.opacity = '1'; });
+    this.startPixelReveal();
+    this._typeDone = true;
+    this.releaseLineHeights();
+  };
+
+  releaseLineHeights() {
+    (this._typeLines || []).forEach((l) => { if (l.style.minHeight) l.style.minHeight = ''; });
+  }
+
+  /** What a line's start and end set off, keyed by the line itself rather
+      than its position, so moving a block can't shift the cues. */
+  onLineStart(line) {
+    if (line.dataset.kaomoji && this.logBoxEl) this.logBoxEl.style.opacity = '1';  // the bio's box appears as its text starts
+  }
+  onLineTyped(line) {
+    // the contact heading's cursor blinks once its line is typed, never
+    // before: a lone underscore further down would read as a stray glyph
+    if (line.dataset.cursor && line.nextElementSibling) line.nextElementSibling.dataset.on = '';
+  }
+
+  typeLine(line, gen, done) {
+    const speed = line.dataset.fast ? this.TYPE_SPEED_MS / 2 : this.TYPE_SPEED_MS;
+    const alive = () => gen === this._typeGen;
+    this.onLineStart(line);
+    const finish = () => { this.onLineTyped(line); done(); };
+    if (line._typeParts) {
+      const parts = line._typeParts;
+      let n = 0, c = 0;
+      const step = () => {
+        if (!alive()) return;
+        while (n < parts.length && c >= parts[n].full.length) { n++; c = 0; }
+        if (n >= parts.length) { finish(); return; }
+        const part = parts[n];
+        if (c === 0) part.show.forEach((x) => { x.style.visibility = ''; });
         c++;
-        line.textContent = full.slice(0, c);
-        if (c < full.length) this._typeT = setTimeout(type, speed);
-        else {
-          i++;
-          if (i === 1 && this.photoBoxEl) { this.photoBoxEl.style.opacity = '1'; this.startPixelReveal(); } // after first title line (idx0) finishes
-          if (i === 6 && this.clientsBoxEl) this.clientsBoxEl.style.opacity = '1'; // after CLIENTS heading (idx5) finishes
-          this._typeT = setTimeout(next, this.LINE_PAUSE_MS);
-        }
+        part.node.nodeValue = part.full.slice(0, c);
+        setTimeout(step, speed);
       };
-      type();
+      step();
+      return;
+    }
+    const full = line.dataset.full || '';
+    let c = 0;
+    const type = () => {
+      if (!alive()) return;
+      c++;
+      line.textContent = full.slice(0, c);
+      if (c < full.length) setTimeout(type, speed);
+      else finish();
+    };
+    type();
+  }
+
+  runTypeTrack(lines, gen, done) {
+    let i = 0;
+    const next = () => {
+      if (gen !== this._typeGen) return;
+      if (i >= lines.length) { if (done) done(); return; }
+      this.typeLine(lines[i++], gen, () => setTimeout(next, this.LINE_PAUSE_MS));
     };
     next();
+  }
+
+  /** The terminal types in three acts: the title; then the page body; then
+      CLIENTS. In two columns the body is two tracks typing at once, contact
+      starting a beat after the readout, so the right side isn't left blank
+      until the left one finishes. In one column they run in reading order.
+      CLIENTS spans the full width under both, so it waits for both. */
+  startTypewriter(lines) {
+    const gen = this._typeGen = (this._typeGen || 0) + 1;
+    this._typeDone = false;
+    const root = this._typeRoot || document;
+    const grid = root.querySelector('.info-grid');
+    const colA = root.querySelector('.info-col-a');
+    const colB = root.querySelector('.info-col-b');
+    const clients = this.clientsBoxEl;
+    const inside = (box) => (l) => !!box && box.contains(l);
+    const head = lines.filter((l) => !(grid && grid.contains(l)) && !(clients && clients.contains(l)));
+    const trackA = lines.filter(inside(colA));
+    const trackB = lines.filter(inside(colB));
+    const tail = lines.filter(inside(clients));
+    const twoCol = !!grid && getComputedStyle(grid).display === 'grid';
+    const ending = () => {
+      if (gen !== this._typeGen) return;
+      if (clients) clients.style.opacity = '1';
+      this.runTypeTrack(tail, gen, () => { if (gen === this._typeGen) { this._typeDone = true; this.releaseLineHeights(); } });
+    };
+    this.runTypeTrack(head, gen, () => {
+      if (this.photoBoxEl) { this.photoBoxEl.style.opacity = '1'; this.startPixelReveal(); }
+      if (twoCol) {
+        let left = 2;
+        const one = () => { if (--left === 0) ending(); };
+        this.runTypeTrack(trackA, gen, one);
+        setTimeout(() => this.runTypeTrack(trackB, gen, one), this.TRACK_B_DELAY_MS);
+      } else {
+        this.runTypeTrack(trackA, gen, () => this.runTypeTrack(trackB, gen, ending));
+      }
+    });
   }
 
   flashVolume() {
@@ -2505,7 +2886,12 @@ class Component extends DCLogic {
   finishInfoTransition = () => {
     clearTimeout(this._infoTransT);
     if (!this.state.infoTransitioning) return;
+    const opening = !!this.state.infoTransitionTarget;
     this.setState((s) => ({ infoOpen: s.infoTransitionTarget, infoTransitioning: false, infoTransitionTarget: null }));
+    if (opening && location.hash !== '#sysinfo') {
+      try { history.pushState({ sysinfo: 1 }, '', '#sysinfo'); } catch (err) {}
+    }
+    this.syncInfoFocus(opening);
     const el = this.transitionVideoEl;
     if (el) { try { el.pause(); el.currentTime = 0; el.loop = false; el.muted = true; } catch (e) {} }
     // the floor/wall/vignette are measured from live rects; the layout changes size when the
@@ -2941,7 +3327,10 @@ class Component extends DCLogic {
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const k = e.key.toLowerCase();
     if (this.state.infoOpen) {
-      if (k === 'i' || k === 'escape') { e.preventDefault(); this.startInfoTransition(false); }
+      if (k === 'escape') { e.preventDefault(); this.closeInfo(); return; }
+      if (!this._typeDone && k !== 'shift') this.skipTypewriter();
+      if (k === 'tab') this.wrapInfoFocus(e);
+      if ((k === 'enter' || k === ' ') && t && t.dataset && t.dataset.portrait) { e.preventDefault(); this.onPortraitTap(); }
       return;
     }
     if (k === 'arrowup') { e.preventDefault(); this.onPrevPress(); }
@@ -2959,6 +3348,14 @@ class Component extends DCLogic {
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) =>
       document.addEventListener(n, this.onGesture, { passive: false }));
     window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('popstate', this.onInfoPopState);
+    // noina.tv/#sysinfo opens straight onto SYS. INFO, through the same static
+    // switch as the button. The entry is rewritten as the TV first, so Back
+    // from there closes the page instead of leaving the site.
+    if (location.hash === '#sysinfo') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+      this._deepLinkT = setTimeout(() => this.openInfo(), 600);
+    }
     this.probeVideoCors();
     fetchPublishedChannels(() => {
       this.TAGLINES = buildTaglines(this.TAGLINES);
@@ -3919,6 +4316,7 @@ class Component extends DCLogic {
       pingTextRef: this.pingTextRef,
       pingAvatarRef: this.pingAvatarRef,
       uptime: this.uptime(),
+      uptimeYears: ((this.uptime().match(/^(\d+)Y/) || [0, '0'])[1]) + ' YEARS ON AIR',
       // ?debug=glow — is the glow reading frames, or on its palette fallback?
       showGlowDebug: typeof location !== 'undefined' && /[?&]debug=glow\b/.test(location.search),
       // ?debug=cms — did the bucket's channels.json load, and if not, why not?
@@ -3959,7 +4357,14 @@ class Component extends DCLogic {
       screenWrapStyle: this.state.infoOpen
         ? "margin-top:0;position:relative;width:100%;height:100%;flex:1;"
         : `margin-top:0;position:relative;aspect-ratio:${channel.aspect};`,
-      onCloseInfo: () => this.startInfoTransition(false),
+      onCloseInfo: () => this.closeInfo(),
+      onCopyEmail: (e) => this.copyText('noi.navve@gmail.com', 'email', e),
+      onCopyPhone: (e) => this.copyText('+972 52-559-2525', 'phone', e),
+      emailCopyLabel: this.copyLabel('email'),
+      phoneCopyLabel: this.copyLabel('phone'),
+      copyStatus: this.state.copied === 'email' ? 'Email address copied'
+        : this.state.copied === 'phone' ? 'Phone number copied'
+        : this.state.copied ? 'Could not copy. The text is selected: press Ctrl+C, or Cmd+C on a Mac.' : '',
       infoPagePadding: this.state.infoOpen ? '72px 64px 44px' : '16px',
       infoBorderStyle: this.state.infoBorderStyle || '4px double oklch(0.8 0.17 205)',
       infoScrollRef: this.infoScrollRef,
@@ -3999,7 +4404,7 @@ class Component extends DCLogic {
       videoLayerStyle: channel.isProject && this.state.videoReady
         ? 'position:absolute;inset:0;background:#000;'
         : 'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;',
-      onToggleInfo: () => this.startInfoTransition(!this.state.infoOpen),
+      onToggleInfo: () => (this.state.infoOpen ? this.closeInfo() : this.openInfo()),
       infoTransitioning: this.state.infoTransitioning ? 1 : 0,
       tagline: this.state.tagline,
       taglineAnim: this.state.taglineFlickering ? 'tagline-flicker .35s steps(8, end) forwards' : 'none',
