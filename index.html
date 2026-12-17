@@ -651,7 +651,7 @@
   .info-contact .info-line a,.info-contact .info-copy{position:relative;}
   .info-contact .info-line a::after,.info-contact .info-copy::after{content:"";position:absolute;
     left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%);}
-  @media (min-width:900px){
+  @media (min-width:1024px){
     .info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
       column-gap:clamp(28px,3.2vw,56px);align-items:start;}
     .info-col-b{padding-top:2px;}
@@ -914,7 +914,7 @@
                 <div style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
               </div>
 
-              <!-- One column on phones. From 900px the page splits in two: who
+              <!-- One column on phones and small tablets. From 1024px the page splits in two: who
                    (portrait, readout, bio) on the left, how to reach them
                    (contact, clients) on the right, so the width works and the
                    bio keeps a readable measure. DOM order is unchanged, so the
@@ -958,12 +958,13 @@
                   <div>
                     <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">UPTIME</div>
                     <!-- What a hirer wants from this pair is the years, so they
-                         lead; the live counter (the joke) follows underneath,
-                         at label size. It shrinks with the width left beside
-                         the 152px photograph on narrow phones, and stops
-                         shrinking as soon as it fits. -->
-                    <div data-type-line="true" style="font-size:1.06em;line-height:1;white-space:nowrap;">{{ uptimeYears }}</div>
-                    <div data-type-line="true" style="font-size:min(max(.6em, 12px), calc((100vw - 225px) / 13));line-height:1;margin-top:2px;letter-spacing:.06em;color:oklch(0.85 0.1 205);white-space:nowrap;">{{ uptime }}</div>
+                         lead; the live counter (the joke) trails on the same
+                         line at label size. Where the line is too short for
+                         both, the counter wraps under it. -->
+                    <div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em;row-gap:5px;">
+                      <div data-type-line="true" style="font-size:1.06em;line-height:1;white-space:nowrap;">{{ uptimeYears }}</div>
+                      <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.06em;color:oklch(0.85 0.1 205);white-space:nowrap;">{{ uptime }}</div>
+                    </div>
                   </div>
                   <div>
                     <div data-type-line="true" style="font-size:max(.6em, 12px);line-height:1;letter-spacing:.08em;color:oklch(0.85 0.1 205);">SIGNAL SOURCE</div>
@@ -4217,7 +4218,7 @@ class Component extends DCLogic {
       pingTextRef: this.pingTextRef,
       pingAvatarRef: this.pingAvatarRef,
       uptime: this.uptime(),
-      uptimeYears: ((this.uptime().match(/^(\d+)Y/) || [0, '0'])[1]) + 'Y ON AIR',
+      uptimeYears: ((this.uptime().match(/^(\d+)Y/) || [0, '0'])[1]) + ' YEARS ON AIR',
       // ?debug=glow — is the glow reading frames, or on its palette fallback?
       showGlowDebug: typeof location !== 'undefined' && /[?&]debug=glow\b/.test(location.search),
       // ?debug=cms — did the bucket's channels.json load, and if not, why not?
