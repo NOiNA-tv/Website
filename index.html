@@ -651,9 +651,16 @@
   .info-contact .info-line a,.info-contact .info-copy{position:relative;}
   .info-contact .info-line a::after,.info-contact .info-copy::after{content:"";position:absolute;
     left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%);}
+  @media (min-width:900px){
+    .info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      column-gap:clamp(28px,3.2vw,56px);align-items:start;}
+    .info-col-b{padding-top:2px;}
+    .info-col-b .info-contact-title{margin-top:-.12em;}
+  }
   .info-portrait:focus-visible{outline:2px solid oklch(0.8 0.17 205);outline-offset:3px;}
   /* Reduced motion: the terminal prints at once (handled in script), and the
-     two loops that never stop, the blinking pills and the cursor, stand still. */
+     two loops that never stop, the blinking pills and the cursor, stand still.
+     The client coin keeps bouncing on purpose: it is the clients list. */
   @media (prefers-reduced-motion:reduce){[style*="sysinfo-blink"]{animation:none !important;}}
   /* The whole site refuses text selection (a television has none), but an
      address you can't copy is a dead end the moment mailto has no mail app
@@ -898,6 +905,13 @@
                 <div style="flex:1;overflow:hidden;white-space:nowrap;font-family:'Jersey 10',monospace;font-size:27px;letter-spacing:.1em;">~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</div>
               </div>
 
+              <!-- One column on phones. From 900px the page splits in two: who
+                   (portrait, readout, bio) on the left, how to reach them
+                   (contact, clients) on the right, so the width works and the
+                   bio keeps a readable measure. DOM order is unchanged, so the
+                   typewriter and the Tab order still run left column first. -->
+              <div class="info-grid">
+              <div class="info-col-a">
               <div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:16px;">
                 <div ref="{{ photoBoxRef }}" onclick="{{ onPortraitTap }}" class="info-portrait" data-portrait="true" role="button" tabindex="0" aria-label="Noi Navve. Play portrait animation" title="Tap me" style="flex-shrink:0;position:relative;width:152px;height:213px;opacity:0;border:2px dashed oklch(0.8 0.17 205);cursor:pointer;">
                   <div style="position:absolute;inset:6px;">
@@ -960,6 +974,8 @@
                   <div data-type-line="true" data-fast="true" data-kaomoji="true" style="color:oklch(0.85 0.1 205);font-size:19px;line-height:1.2;">Builds channel packages and on-air branding for broadcasters like yes and Knesset TV, plus motion design systems for brands. Aims for playful, purposeful, polished motion — nudges keyframes into the night to get it just right! o(^^o)</div>
                 </div>
               </div>
+              </div>
+              <div class="info-col-b">
               <!-- Contact comes straight after who and what, above the clients
                    box, so on a laptop it is on screen without scrolling. Email
                    leads as the page's one filled block; the address and the
@@ -996,6 +1012,8 @@
                 <div ref="{{ dvdBallRef }}" style="position:absolute;top:0;left:0;width:106px;height:106px;">
                   <div ref="{{ coinInnerRef }}" onclick="{{ onCoinClick }}" style="width:100%;height:100%;color:oklch(0.8 0.17 205);cursor:pointer;"></div>
                 </div>
+              </div>
+              </div>
               </div>
               </div>
               </div>
@@ -2191,7 +2209,7 @@ class Component extends DCLogic {
     if (el) { this.loadCoins(); this.startDvdAnimation(); }
     // the bounce loop used to keep requesting frames after the info page closed, doing nothing
     // forever. It only exists while the CLIENTS box is mounted.
-    else { cancelAnimationFrame(this._dvdRaf); clearInterval(this._dvdStill); this._dvdRaf = null; }
+    else { cancelAnimationFrame(this._dvdRaf); this._dvdRaf = null; }
   };
   updateDvdBounds() {
     if (!this.clientsSquareEl) return;
@@ -2200,21 +2218,6 @@ class Component extends DCLogic {
   }
   startDvdAnimation() {
     if (this._dvdRaf) return;
-    // reduced motion: the coin stands still in the middle of the box and the
-    // logo changes in place, so every client still gets its turn
-    if (this.reducedMotion()) {
-      const place = () => {
-        if (!this.dvdBallEl || !this.dvdBallEl.isConnected) { clearInterval(this._dvdStill); this._dvdRaf = null; return; }
-        const w = this._dvdBoundW || (this.clientsSquareEl && this.clientsSquareEl.clientWidth) || 0;
-        const h = this._dvdBoundH || (this.clientsSquareEl && this.clientsSquareEl.clientHeight) || 0;
-        this.dvdBallEl.style.transform = `translate(${Math.max(0, (w - 106) / 2)}px, ${Math.max(0, (h - 106) / 2)}px)`;
-      };
-      this._dvdRaf = -1;   // marks the loop as running so it is not started twice
-      requestAnimationFrame(place);
-      clearInterval(this._dvdStill);
-      this._dvdStill = setInterval(() => { place(); this.swapCoin(); }, 2200);
-      return;
-    }
     let last = performance.now();
     const size = 106;
     const step = (now) => {
